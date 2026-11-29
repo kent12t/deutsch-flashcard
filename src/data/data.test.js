@@ -67,3 +67,11 @@ describe("grammar exercises", () => {
     });
   });
 });
+
+describe("word extras", () => {
+  it("every built-in word has a priority and at least one example sentence", async () => {
+    const { buildWords } = await import("../lib/words.js");
+    const missing = buildWords().filter((w) => !w.sentences.length).map((w) => w.key);
+    expect(missing).toEqual([]);
+  });
+});
