@@ -328,6 +328,9 @@ kbd { font-family: var(--font); }
 .intro-pl { color: var(--muted); font-weight: 600; }
 .intro-en { font-size: 1.2rem; }
 .hint { background: var(--surface-2); border-radius: 12px; padding: 10px 12px; font-size: 0.9rem; }
+.ex-sentence { background: var(--surface-2); border-radius: 12px; padding: 10px 12px; display: flex; flex-direction: column; gap: 2px; }
+.ex-de { font-weight: 600; display: flex; align-items: center; gap: 6px; }
+.ex-en { color: var(--muted); font-size: 0.9rem; }
 
 .options { display: grid; gap: 10px; }
 .option {

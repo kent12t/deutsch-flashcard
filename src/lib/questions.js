@@ -26,6 +26,76 @@ function distractors(word, pool, field, n = 3) {
   return out;
 }
 
+const TOKEN_RE = /^([^\p{L}\p{N}]*)(.*?)([^\p{L}\p{N}]*)$/u;
+const commonPrefix = (a, b) => {
+  let i = 0;
+  while (i < a.length && i < b.length && a[i] === b[i]) i++;
+  return i;
+};
+
+/** How confidently does `token` look like a form of `word`? 0 = not at all. */
+function formScore(word, token) {
+  const tok = token.toLowerCase();
+  const base = word.de.replace(/\(.*?\)/g, "").trim().split(/\s+/).pop().toLowerCase();
+  if (!base || !tok) return 0;
+  if (tok === base) return token === word.de.split(/\s+/).pop() ? 1000 : 900;
+  if (word.type === "noun") {
+    const pls = word.pl && word.pl !== "-" ? word.pl.split(/\s*[/,]\s*/).map((p) => p.toLowerCase()) : [];
+    if (pls.includes(tok)) return 800;
+    if (["s", "es", "n", "en"].some((e) => tok === base + e)) return 700;
+    if (pls.some((p) => tok === p + "n")) return 700;
+    return 0;
+  }
+  if (word.type === "verb" || word.type === "adj") {
+    const stemLen = word.type === "verb" ? (base.endsWith("en") ? base.length - 2 : base.endsWith("n") ? base.length - 1 : base.length) : base.length;
+    const l = commonPrefix(tok, base);
+    // shares at least 4 letters AND the whole stem (so "sehen" never matches "sehr")
+    if (l >= 4 && l >= stemLen && tok.length <= base.length + 3) return 100 + l;
+  }
+  return 0;
+}
+
+/**
+ * Blank the word's form out of one of its example sentences.
+ * Returns { de, en, prompt, answer } or null when no sentence has a confident match.
+ */
+export function blankSentence(word) {
+  for (const [de, en] of shuffle(word.sentences || [])) {
+    const parts = [];
+    de.replace(/\S+/g, (m) => {
+      const [, pre, core, post] = m.match(TOKEN_RE);
+      parts.push({ pre, core, post, score: core ? formScore(word, core) : 0 });
+    });
+    const best = Math.max(0, ...parts.map((x) => x.score));
+    if (!best) continue;
+    const top = parts.filter((x) => x.score === best);
+    if (top.length !== 1) continue; // the same form twice, or two forms tying: not confident
+    const hit = top[0];
+    if (parts.filter((x) => x.core.toLowerCase() === hit.core.toLowerCase()).length > 1) continue;
+    const prompt = parts.map((x) => (x === hit ? `${x.pre}___${x.post}` : `${x.pre}${x.core}${x.post}`)).join(" ");
+    return { de, en, prompt, answer: hit.core };
+  }
+  return null;
+}
+
+/** One of the word's sentences plus 3 distractor translations taken from other words. */
+function sentenceChoice(word, pool) {
+  const mine = (word.sentences || []).filter((s) => s && s[0] && s[1]);
+  if (!mine.length) return null;
+  const [de, en] = pick(mine);
+  const seen = new Set([en.toLowerCase()]);
+  const wrong = [];
+  for (const w of shuffle(pool)) {
+    if (w.key === word.key || !w.sentences?.length) continue;
+    const t = pick(w.sentences)[1];
+    if (!t || seen.has(t.toLowerCase())) continue;
+    seen.add(t.toLowerCase());
+    wrong.push(t);
+    if (wrong.length === 3) break;
+  }
+  return wrong.length === 3 ? { de, en, ...choice(en, wrong) } : null;
+}
+
 function choice(correct, wrong) {
   const options = shuffle([correct, ...wrong]);
   return { options, answer: options.indexOf(correct) };
@@ -35,6 +105,22 @@ function choice(correct, wrong) {
 export function wordQuestion(word, kind, pool, opts = {}) {
   const base = { word, key: word.key, speakText: displayDe(word) };
   switch (kind) {
+    case "cloze": {
+      const b = blankSentence(word);
+      if (!b) return wordQuestion(word, "type", pool, opts);
+      return { ...base, kind: "type", cloze: true, gap: true, label: "Fill the gap", prompt: b.prompt, sub: b.en, answer: b.answer, sentence: [b.de, b.en], speakText: b.de, xp: 14 };
+    }
+    case "sentence_listen": {
+      const c = sentenceChoice(word, pool);
+      if (!c) return wordQuestion(word, "mc_de", pool, opts);
+      return { ...base, kind: "mc", listen: true, label: "Listen and choose the translation", prompt: "", options: c.options, answer: c.answer, sentence: [c.de, c.en], speakText: c.de, xp: 12 };
+    }
+    case "sentence_order": {
+      const ok = (word.sentences || []).filter((s) => s[0].replace(/[,.?!]/g, "").split(/\s+/).length >= 3);
+      if (!ok.length) return wordQuestion(word, "type", pool, opts);
+      const [de, en] = pick(ok);
+      return { ...base, kind: "order", label: "Build the German sentence", prompt: en, answer: de, alt: [], tiles: shuffle(de.replace(/[,.?!]/g, "").split(/\s+/)), sentence: [de, en], speakText: de, xp: 14 };
+    }
     case "intro":
       return { ...base, kind: "intro" };
     case "mc_en":
@@ -68,15 +154,18 @@ function kindFor(word, box, opts = {}) {
   const speak = canSpeak() && !opts.noListen;
   if (opts.strict) return "type";
   if (box <= 1) return pick(isNoun ? ["mc_en", "mc_de", "article"] : ["mc_en", "mc_de"]);
-  if (box <= 3) return pick([...(isNoun ? ["article", "type"] : ["type"]), "mc_de", ...(speak ? ["listen"] : [])]);
-  return pick([...(isNoun && word.pl && word.pl !== word.de ? ["plural"] : []), "type", "type", ...(speak ? ["listen"] : [])]);
+  const hasS = !!word.sentences?.length;
+  const cloze = hasS && !!blankSentence(word);
+  if (box <= 3) return pick([...(isNoun ? ["article", "type"] : ["type"]), "mc_de", ...(speak ? ["listen"] : []), ...(cloze ? ["cloze"] : []), ...(hasS && speak ? ["sentence_listen"] : [])]);
+  return pick([...(isNoun && word.pl && word.pl !== word.de ? ["plural"] : []), "type", "type", ...(speak ? ["listen"] : []), ...(cloze ? ["cloze"] : []), ...(hasS ? ["sentence_order"] : [])]);
 }
 
 /** New words from a unit: introduce, then quiz each one twice; mix in a few known ones. */
 export function learnSession(unitWords, progress, pool, newCount = 6) {
   const unseen = unitWords.filter((w) => !progress[w.key]);
   const seen = unitWords.filter((w) => progress[w.key]);
-  const fresh = shuffle(unseen).slice(0, newCount);
+  // priority 1 first, then 2, then 3; shuffled within a priority (sort is stable)
+  const fresh = shuffle(unseen).sort((a, b) => (a.p ?? 2) - (b.p ?? 2)).slice(0, newCount);
   const review = shuffle(seen).sort((a, b) => progress[a.key].b - progress[b.key].b).slice(0, fresh.length ? 4 : 12);
   const qs = [];
   // introduce in pairs, then quiz

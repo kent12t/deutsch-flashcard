@@ -4,6 +4,7 @@ import { check, sentenceKey } from "../lib/answer";
 import { play, speak, confetti } from "../lib/fx";
 import { setState, addXP, recordWord, dayOf, getState, useStore, today } from "../lib/store";
 import { displayDe, TYPE_LABEL } from "../lib/words";
+import { genderHint } from "../lib/gender";
 
 const ARTICLES = ["der", "die", "das"];
 
@@ -189,6 +190,7 @@ function Intro({ q, onNext, autoSpeak }) {
         {w.pl && w.pl !== w.de && <div className="intro-pl">Plural: die {w.pl}</div>}
         {w.pl && w.pl === w.de && <div className="intro-pl">Plural: die {w.pl} (no change)</div>}
         <div className="intro-en">{w.en}</div>
+        <ExampleSentence sentence={w.sentences?.[0]} />
         {w.art && <GenderHint word={w} />}
       </div>
       <div className="q-actions">
@@ -199,24 +201,29 @@ function Intro({ q, onNext, autoSpeak }) {
 }
 
 function GenderHint({ word }) {
-  const de = word.de.toLowerCase();
-  const rules = [
-    [/(ung|heit|keit|schaft|ion|tät|ik|ur|enz|anz)$/, "die", "-ung/-heit/-keit/-schaft/-ion/-tät endings are always feminine"],
-    [/(chen|lein)$/, "das", "-chen/-lein diminutives are always neuter"],
-    [/(ment|um|ma)$/, "das", "-ment/-um endings are usually neuter"],
-    [/(ismus|ling|or)$/, "der", "-ismus/-ling/-or endings are masculine"],
-    [/in$/, "die", "-in for female people is always feminine"],
-    [/e$/, "die", "Most nouns ending in -e are feminine"],
-  ];
-  const hit = rules.find(([re, art]) => re.test(de) && art === word.art);
-  if (!hit) return null;
-  return <div className="hint">💡 {hit[2]}</div>;
+  const h = genderHint(word);
+  if (!h) return null;
+  return <div className="hint">💡 {h.text}</div>;
+}
+
+function ExampleSentence({ sentence }) {
+  if (!sentence) return null;
+  return (
+    <div className="ex-sentence">
+      <div className="ex-de">
+        {sentence[0]}
+        <Speaker text={sentence[0]} size={18} />
+      </div>
+      <div className="ex-en">{sentence[1]}</div>
+    </div>
+  );
 }
 
 function Choice({ q, onAnswer, phase, autoSpeak }) {
   const [picked, setPicked] = useState(null);
   useEffect(() => {
     if (q.speakPrompt && autoSpeak) speak(q.prompt);
+    if (q.listen) setTimeout(() => speak(q.speakText), 250);
   }, []);
   useEffect(() => {
     const k = (e) => {
@@ -234,11 +241,22 @@ function Choice({ q, onAnswer, phase, autoSpeak }) {
   return (
     <div className="q">
       <div className="q-label">{q.label}</div>
-      {q.word && <WordHead word={q.word} />}
-      <div className={`q-prompt ${q.gap ? "q-sentence" : ""}`}>
-        <GapText text={q.prompt} />
-        {q.speakPrompt && <Speaker text={q.prompt} />}
-      </div>
+      {q.word && !q.listen && <WordHead word={q.word} />}
+      {q.listen ? (
+        <div className="listen-row">
+          <button type="button" className="listen-btn" onClick={() => speak(q.speakText)} aria-label="Play again">
+            <Icon name="volume" size={40} />
+          </button>
+          <button type="button" className="listen-btn slow" onClick={() => speak(q.speakText, 0.55)} aria-label="Play slowly">
+            🐢
+          </button>
+        </div>
+      ) : (
+        <div className={`q-prompt ${q.gap ? "q-sentence" : ""}`}>
+          <GapText text={q.prompt} />
+          {q.speakPrompt && <Speaker text={q.prompt} />}
+        </div>
+      )}
       <div className="options">
         {q.options.map((o, i) => {
           let cls = "";
@@ -488,6 +506,8 @@ const PRAISE = ["Richtig!", "Super!", "Genau!", "Klasse!", "Sehr gut!", "Toll!",
 function Feedback({ q, result, onNext }) {
   const praise = useMemo(() => PRAISE[(Math.random() * PRAISE.length) | 0], []);
   const w = q.word;
+  const hint = w && (q.kind === "article" || q.needArticle || q.cloze) ? genderHint(w) : null;
+  const example = q.sentence || w?.sentences?.[0];
   return (
     <div className={`feedback ${result.ok ? "fb-ok" : "fb-bad"}`} role="status">
       <div className="fb-inner">
@@ -500,7 +520,7 @@ function Feedback({ q, result, onNext }) {
             {!result.ok && <span className="fb-label">Correct answer:</span>}
             <span className="fb-correct">
               {correctText(q)}
-              {w && <Speaker text={displayDe(w)} size={18} />}
+              {w && (!q.sentence || q.kind === "order") && <Speaker text={q.speakText} size={18} />}
             </span>
             {w && <span className="fb-en">{w.en}</span>}
           </div>
@@ -510,6 +530,8 @@ function Feedback({ q, result, onNext }) {
             <Rich text={result.note} />
           </div>
         )}
+        {w && q.kind !== "order" && <ExampleSentence sentence={example} />}
+        {hint && <div className="fb-note">💡 {hint.text}</div>}
         {q.explain && (
           <div className="fb-note">
             💡 <Rich text={q.explain} />
