@@ -19,9 +19,11 @@ describe("genderHint", () => {
     expect(genderHint(n("der", "Montag")).text).toMatch(/der/);
   });
   it("flags exceptions to suffix rules", () => {
-    const h = genderHint(n("das", "Restaurant"));
-    expect(h.exception).toBe(true);
-    expect(h.text).toMatch(/Exception.*-ant.*der.*das Restaurant/);
+    const h = genderHint(n("der", "Professor"));
+    expect(h.exception).toBe(false);
+    const x = genderHint(n("das", "Labor"));
+    expect(x.exception).toBe(true);
+    expect(x.text).toMatch(/Exception.*-or.*der.*das Labor/);
     expect(genderHint(n("die", "Firma")).exception).toBe(true);
   });
   it("flags -e exceptions but stays quiet for ordinary -e nouns", () => {
