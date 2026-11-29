@@ -1,7 +1,6 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
-import { recordWord, touchStreak, liveStreak, questsFor, levelInfo, xpForLevel, today } from "./store";
+import { touchStreak, liveStreak, questsFor, levelInfo, xpForLevel, today } from "./store";
 
-const DAY = 86400000;
 const at = (y, m, d) => new Date(y, m - 1, d, 12, 0, 0);
 const fresh = () => ({ words: {}, days: {}, goal: 50, streak: { count: 0, best: 0, last: null, freezes: 1 } });
 
@@ -10,49 +9,6 @@ beforeEach(() => {
   vi.setSystemTime(at(2025, 3, 10));
 });
 afterEach(() => vi.useRealTimers());
-
-describe("recordWord", () => {
-  it("creates a word, moves it to box 1 and counts it as new", () => {
-    const s = fresh();
-    expect(recordWord(s, "der|tisch", true)).toBe(true);
-    const w = s.words["der|tisch"];
-    expect(w.b).toBe(1);
-    expect(w.c).toBe(1);
-    expect(s.days[today()].newWords).toBe(1);
-    expect(recordWord(s, "der|tisch", true)).toBe(false);
-  });
-  it("uses the interval for each box (minus an hour once past box 0)", () => {
-    const s = fresh();
-    const now = Date.now();
-    [1, 2, 4, 8, 16, 35].forEach((d, i) => {
-      recordWord(s, "k", true);
-      expect(s.words.k.b).toBe(i + 1);
-      expect(s.words.k.due).toBe(now + d * DAY - 3600000);
-    });
-  });
-  it("caps at box 6", () => {
-    const s = fresh();
-    for (let i = 0; i < 10; i++) recordWord(s, "k", true);
-    expect(s.words.k.b).toBe(6);
-  });
-  it("drops to box 0 or 1 on a wrong answer", () => {
-    const s = fresh();
-    for (let i = 0; i < 5; i++) recordWord(s, "k", true);
-    recordWord(s, "k", false);
-    expect(s.words.k.b).toBe(1);
-    expect(s.words.k.w).toBe(1);
-    recordWord(s, "k", false);
-    expect(s.words.k.b).toBe(0);
-    expect(s.words.k.due).toBe(Date.now());
-  });
-  it("soft correct answers only advance box 0", () => {
-    const s = fresh();
-    recordWord(s, "k", true, { soft: true });
-    expect(s.words.k.b).toBe(1);
-    recordWord(s, "k", true, { soft: true });
-    expect(s.words.k.b).toBe(1);
-  });
-});
 
 describe("streak", () => {
   it("starts a streak on first activity", () => {

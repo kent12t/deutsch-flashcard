@@ -54,7 +54,7 @@ export default function Session({ title, questions, onExit, mode = "words", gram
       if (ok) s.stats.correct++;
       s.stats.maxCombo = Math.max(s.stats.maxCombo, newCombo);
       if (q.key && firstTry) {
-        recordWord(s, q.key, ok, { soft: q.kind === "mc" || q.kind === "article" });
+        recordWord(s, q.key, ok, { soft: q.kind === "mc" || q.kind === "article", note: !!info.typo });
         if (mode === "review") d.reviews++;
       }
     });
