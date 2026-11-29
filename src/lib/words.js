@@ -1,5 +1,6 @@
 import classDeck from "../data/classDeck.json";
 import { UNITS } from "../data/curriculum";
+import { EXTRAS } from "../data/extras";
 
 const TYPE_MAP = { noun: "noun", verb: "verb", adjective: "adj", others: "other" };
 const CODE_MAP = { n: "noun", v: "verb", a: "adj", o: "other" };
@@ -54,7 +55,12 @@ export function buildWords(custom = []) {
       seen.add(k);
       return true;
     });
-    cache.forEach((w) => (w.key = wordKey(w)));
+    cache.forEach((w) => {
+      w.key = wordKey(w);
+      const x = EXTRAS[w.key];
+      w.p = x?.p ?? 2;
+      w.sentences = x?.s ?? [];
+    });
   }
   const customWords = custom.map((c) => ({ ...c, unit: "custom", level: "★", src: "custom", key: wordKey(c) }));
   return [...cache, ...customWords];

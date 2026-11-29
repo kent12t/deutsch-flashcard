@@ -1,4 +1,5 @@
 import { getState } from "./store";
+import { audioKey } from "./audiokey";
 
 // ── Sound effects (synthesised, no assets) ──────────────────────────────
 let ctx;
@@ -46,16 +47,50 @@ if (typeof window !== "undefined" && window.speechSynthesis) {
   pickVoice();
   window.speechSynthesis.onvoiceschanged = pickVoice;
 }
-export const canSpeak = () => typeof window !== "undefined" && !!window.speechSynthesis;
+// Pre-generated mp3s (see scripts/gen-audio.mjs); manifest maps hash → true.
+let manifest = null;
+let manifestPromise = null;
+function loadManifest() {
+  if (!manifestPromise) {
+    manifestPromise = fetch("/audio/manifest.json")
+      .then((r) => (r.ok ? r.json() : {}))
+      .catch(() => ({}))
+      .then((m) => (manifest = m && typeof m === "object" ? m : {}));
+  }
+  return manifestPromise;
+}
+if (typeof window !== "undefined") loadManifest();
 
-export function speak(text, rate) {
-  if (!canSpeak() || !text) return;
+export const canSpeak = () =>
+  typeof window !== "undefined" && (!!window.speechSynthesis || (!!manifest && Object.keys(manifest).length > 0));
+
+let clip = null;
+function speakSynth(text, rate) {
+  if (!window.speechSynthesis) return;
   const u = new SpeechSynthesisUtterance(text);
   u.lang = "de-DE";
   if (voice) u.voice = voice;
-  u.rate = rate ?? getState().settings.rate ?? 0.9;
+  u.rate = rate;
   window.speechSynthesis.cancel();
   window.speechSynthesis.speak(u);
+}
+
+/** speak(text, { rate }) — a bare number is still accepted as the rate. */
+export function speak(text, opts) {
+  if (!text || typeof window === "undefined") return;
+  const o = typeof opts === "number" ? { rate: opts } : opts || {};
+  const rate = o.rate ?? getState().settings.rate ?? 0.9;
+  loadManifest()
+    .then(async () => {
+      const key = manifest && (await audioKey(text));
+      if (!key || !manifest[key]) return speakSynth(text, rate);
+      window.speechSynthesis?.cancel();
+      clip?.pause();
+      clip = new Audio(`/audio/${key}.mp3`);
+      clip.playbackRate = rate;
+      clip.play().catch(() => speakSynth(text, rate));
+    })
+    .catch(() => speakSynth(text, rate));
 }
 
 // ── Confetti ────────────────────────────────────────────────────────────

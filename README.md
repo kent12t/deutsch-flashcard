@@ -22,12 +22,25 @@ Progress is stored in `localStorage`. Vocabulary is bundled in `src/data/` (no b
 
 Progress can sync across devices through a Supabase project with magic-link sign-in. It is off unless `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` are set at build time. Setup and SQL: [docs/sync.md](docs/sync.md).
 
+## High-quality audio
+
+`speak()` plays pre-generated mp3s from `public/audio/` when available and falls back to the browser's speech synthesis otherwise.
+Generate them once (needs a TTS key; files are named by a hash of the text, existing files are skipped):
+
+```
+TTS_PROVIDER=google GOOGLE_TTS_API_KEY=... npm run audio:gen   # voice via TTS_VOICE (default de-DE-Neural2-B)
+TTS_PROVIDER=openai OPENAI_API_KEY=...      npm run audio:gen
+```
+
+Without a key it only prints how many texts and characters it would synthesise. It covers every word (with article), example sentence and grammar example, and rewrites `public/audio/manifest.json`. Commit the mp3s and manifest to ship them.
+
 ## Development
 
 ```bash
 npm install
 npm run dev     # http://localhost:3000
 npm run lint
+npm test         # unit tests (Vitest)
 npm run build
 ```
 
@@ -37,3 +50,7 @@ Content lives in plain JS files that are easy to edit:
 - `src/data/grammar.js`: lessons and exercises
 - `src/data/verbs.js`: conjugation tables for the Verb-Gym
 - `src/data/classDeck.json`: snapshot of the original class vocab
+
+## Install as an app (PWA)
+
+The app is an installable, offline-capable PWA. Use "Install" / "Add to Home Screen" in your browser; after the first load it works offline. When a new version is available, an "Update available" toast offers a Reload.
