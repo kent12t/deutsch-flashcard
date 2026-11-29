@@ -38,3 +38,13 @@ describe("genderHint", () => {
     expect(genderHint({ type: "noun", de: "Zeitung" })).toBeNull();
   });
 });
+
+describe("people-only suffixes", () => {
+  it("confirms der for people but never flags things as exceptions", () => {
+    expect(genderHint({ type: "noun", art: "der", de: "Student" })?.exception).toBe(false);
+    expect(genderHint({ type: "noun", art: "das", de: "Restaurant" })).toBeNull();
+  });
+  it("does not flag nominalised adjectives against the -e rule", () => {
+    expect(genderHint({ type: "noun", art: "der", de: "Studierende" })).toBeNull();
+  });
+});

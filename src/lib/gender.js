@@ -10,7 +10,9 @@ const RULES = [
   ...rule("das", ["chen", "lein", "tum"], "always"),
   ...rule("das", ["ment", "um", "ma"]),
   ...rule("der", ["ling", "ismus"], "always"),
-  ...rule("der", ["or", "ist", "ant", "ent"]),
+  ...rule("der", ["or"]),
+  // People-only suffixes (der Student, der Polizist): never flag things like "das Restaurant" as exceptions.
+  ...rule("der", ["ist", "ant", "ent"]).map((r) => ({ ...r, people: true })),
 ].sort((a, b) => b.suffix.length - a.suffix.length);
 
 const DER_TIME = [
@@ -34,12 +36,14 @@ export function genderHint(word) {
 
   const hit = RULES.find((r) => de.endsWith(r.suffix) && de.length >= r.suffix.length + MIN_STEM && !(r.suffix === "um" && de.endsWith("aum")));
   if (hit) {
+    if (hit.people) return hit.art === art ? { text: `-${hit.suffix} nouns for people are usually der`, exception: false } : null;
     if (hit.art === art) return { text: `-${hit.suffix} nouns are ${hit.strength} ${hit.art}`, exception: false };
     return { text: `Exception: -${hit.suffix} nouns are usually ${hit.art}, but it's ${name}`, exception: true };
   }
 
   // The weak "-e → die" rule is only worth showing when it flags an exception.
-  if (de.endsWith("e") && de.length >= 4 && art !== "die") {
+  // Skip nominalised adjectives/participles (der Studierende, der Deutsche), where the article follows the person.
+  if (de.endsWith("e") && de.length >= 4 && art !== "die" && !/(nde|sche|te)$/.test(de)) {
     return { text: `Exception: most -e nouns are die, but it's ${name}`, exception: true };
   }
   return null;
