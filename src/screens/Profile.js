@@ -2,6 +2,7 @@ import React, { useRef, useState } from "react";
 import { Button, Ring } from "../components/ui";
 import { useStore, setState, levelInfo, liveStreak, today, ACHIEVEMENTS, stats, resetAll, importState, getState } from "../lib/store";
 import { canSpeak, speak } from "../lib/fx";
+import { hasRecognition } from "../lib/speech";
 import { useSyncStatus, sendMagicLink, signOut, syncNow } from "../lib/sync";
 
 function Heatmap({ days, goal }) {
@@ -195,6 +196,12 @@ export default function Profile() {
           <span>Auto-play pronunciation</span>
           <input type="checkbox" className="switch" checked={s.settings.autoSpeak} onChange={(e) => setSetting("autoSpeak", e.target.checked)} />
         </label>
+        {hasRecognition() && (
+          <label className="setting">
+            <span>Speaking exercises</span>
+            <input type="checkbox" className="switch" checked={s.settings.speaking !== false} onChange={(e) => setSetting("speaking", e.target.checked)} />
+          </label>
+        )}
         {canSpeak() && (
           <div className="setting">
             <span>Speech speed</span>

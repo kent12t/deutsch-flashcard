@@ -2,7 +2,9 @@ import React, { useEffect, useMemo, useRef, useState } from "react";
 import { Bar, Button, Icon, Rich, Speaker, ArticleTag, UmlautBar } from "../components/ui";
 import { check, sentenceKey } from "../lib/answer";
 import { play, speak, confetti } from "../lib/fx";
-import { setState, addXP, recordWord, dayOf, getState, useStore, today } from "../lib/store";
+import { setState, addXP, recordWord, dayOf, getState, useStore, today, toast } from "../lib/store";
+import { listenOnce, gradeSpeech, snoozeSpeaking, disableSpeakingForSession } from "../lib/speech";
+import { wordQuestion } from "../lib/questions";
 import { displayDe, TYPE_LABEL } from "../lib/words";
 import { genderHint } from "../lib/gender";
 
@@ -55,13 +57,19 @@ export default function Session({ title, questions, onExit, mode = "words", gram
       if (ok) s.stats.correct++;
       s.stats.maxCombo = Math.max(s.stats.maxCombo, newCombo);
       if (q.key && firstTry) {
-        recordWord(s, q.key, ok, { soft: q.kind === "mc" || q.kind === "article", note: !!info.typo });
+        recordWord(s, q.key, ok, { soft: q.kind === "mc" || q.kind === "article" || !!info.soft, note: !!info.typo });
         if (mode === "review") d.reviews++;
       }
     });
     if (q.speakText && (q.word || q.listen) && autoSpeak) speak(q.speakText);
     setResult({ ok, gained, ...info });
     setPhase("feedback");
+  }
+
+  /** Swap a speaking question for the same word as a typed question. */
+  function skipSpeaking() {
+    const t = wordQuestion(q.word, "type", []);
+    setQueue((qq) => qq.map((x, i) => (i === idx ? { ...t, retry: q.retry } : x)));
   }
 
   function next() {
@@ -135,6 +143,7 @@ export default function Session({ title, questions, onExit, mode = "words", gram
         {q.kind === "mc" && <Choice q={q} onAnswer={grade} phase={phase} autoSpeak={autoSpeak} />}
         {q.kind === "article" && <ArticleQ q={q} onAnswer={grade} phase={phase} />}
         {q.kind === "type" && <TypeQ q={q} onAnswer={grade} phase={phase} />}
+        {q.kind === "speak" && <SpeakQ q={q} onAnswer={grade} onSkip={skipSpeaking} phase={phase} />}
         {q.kind === "order" && <OrderQ q={q} onAnswer={grade} phase={phase} />}
       </div>
       {phase === "feedback" && <Feedback q={q} result={result} onNext={next} />}
@@ -438,6 +447,112 @@ function TypeQ({ q, onAnswer, phase }) {
         </div>
       )}
     </form>
+  );
+}
+
+const SPEAK_ERRORS = {
+  "no-speech": "We didn't hear anything. Tap the mic and try again.",
+  "no-mic": "No microphone found.",
+  network: "Speech recognition needs a connection right now.",
+  timeout: "That took too long. Tap the mic and try again.",
+  aborted: "Listening was interrupted. Try again.",
+  error: "Something went wrong with the microphone. Try again.",
+};
+
+function SpeakQ({ q, onAnswer, onSkip, phase }) {
+  const [state, setStateUi] = useState("idle"); // idle | listening | processing
+  const [heard, setHeard] = useState(null);
+  const [tries, setTries] = useState(0);
+  const [error, setError] = useState(null);
+  const [miss, setMiss] = useState(false);
+  const alive = useRef(true);
+  useEffect(() => {
+    alive.current = true;
+    return () => {
+      alive.current = false;
+    };
+  }, []);
+
+  async function listen() {
+    if (state !== "idle" || phase !== "answer") return;
+    setError(null);
+    setMiss(false);
+    setStateUi("listening");
+    try {
+      const { transcripts } = await listenOnce({ lang: "de-DE", maxAlternatives: 5 });
+      if (!alive.current) return;
+      setStateUi("processing");
+      const res = gradeSpeech(transcripts, q);
+      setHeard(res.heard);
+      if (res.ok) {
+        onAnswer(true, { given: res.heard, note: res.note, typo: res.typo });
+      } else {
+        setTries((n) => n + 1);
+        setMiss(true);
+        setStateUi("idle");
+      }
+    } catch (e) {
+      if (!alive.current) return;
+      setStateUi("idle");
+      if (e.code === "denied") {
+        disableSpeakingForSession();
+        toast("🎙️", "Microphone access was blocked, so speaking exercises are off for now. You can allow it in your browser settings.");
+        onSkip();
+        return;
+      }
+      setError(SPEAK_ERRORS[e.code] || SPEAK_ERRORS.error);
+    }
+  }
+
+  function cantSpeak() {
+    snoozeSpeaking(15);
+    onSkip();
+  }
+
+  const label = state === "listening" ? "Listening…" : state === "processing" ? "Checking…" : miss ? "Tap to try again" : "Tap to speak";
+  return (
+    <div className="q">
+      <div className="q-label">{q.label}</div>
+      {q.word && q.variant === "say" && <WordHead word={q.word} />}
+      <div className={`q-prompt ${q.variant === "read" ? "q-sentence" : ""}`}>
+        {q.variant === "read" ? <>“{q.prompt}”</> : q.prompt}
+      </div>
+      {q.sub && <div className="q-sub">{q.sub}</div>}
+      <div className="mic-wrap">
+        <button type="button" className={`mic-btn ${state}`} onClick={listen} disabled={state !== "idle" || phase !== "answer"} aria-label={label}>
+          <span className="mic-pulse" aria-hidden="true" />
+          <span className="mic-icon" aria-hidden="true">{state === "processing" ? "…" : "🎙️"}</span>
+        </button>
+        <div className="mic-label" aria-live="polite">{label}</div>
+      </div>
+      {heard && phase === "answer" && (
+        <div className="heard">
+          We heard: <b>{heard}</b>
+        </div>
+      )}
+      {error && <div className="heard heard-err">{error}</div>}
+      {phase === "answer" && miss && (
+        <div className="q-actions">
+          <Button type="button" variant="ghost" onClick={() => onAnswer(true, { given: heard, soft: true })}>
+            I said it right
+          </Button>
+          {tries < 2 ? (
+            <Button type="button" onClick={listen}>
+              Try again
+            </Button>
+          ) : (
+            <Button type="button" onClick={() => onAnswer(false, { given: heard })}>
+              Show answer
+            </Button>
+          )}
+        </div>
+      )}
+      {phase === "answer" && state === "idle" && (
+        <button type="button" className="link-btn" onClick={cantSpeak}>
+          Can&rsquo;t speak now
+        </button>
+      )}
+    </div>
   );
 }
 

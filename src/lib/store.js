@@ -22,7 +22,7 @@ const initial = () => ({
   achievements: {},
   custom: [],
   stats: { sessions: 0, perfect: 0, maxCombo: 0, answered: 0, correct: 0 },
-  settings: { sound: true, autoSpeak: true, theme: "system", rate: 0.9, strictPlural: false },
+  settings: { sound: true, autoSpeak: true, theme: "system", rate: 0.9, strictPlural: false, speaking: true },
 });
 
 function load() {
@@ -83,6 +83,8 @@ export function onEvent(fn) {
   while (events.length) fn(events.shift());
   return () => eventListeners.delete(fn);
 }
+/** Show a toast from anywhere. */
+export const toast = (icon, text) => emit({ type: "toast", icon, text });
 function emit(e) {
   if (eventListeners.size) eventListeners.forEach((l) => l(e));
   else events.push(e);

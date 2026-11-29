@@ -585,3 +585,22 @@ kbd { font-family: var(--font); }
 .deck-actions { display: flex; gap: 8px; flex-wrap: wrap; margin: 10px 0; }
 .deck-words { margin: 0; padding-left: 18px; font-size: 0.9rem; }
 .deck-practice { padding: 8px 0; border-top: 1px solid var(--line); }
+
+/* Speaking practice */
+.mic-wrap { display: grid; justify-items: center; gap: 10px; margin: 18px 0 8px; }
+.mic-btn { position: relative; width: 112px; height: 112px; border-radius: 50%; border: 0; background: var(--der); color: #fff; display: grid; place-items: center; box-shadow: 0 6px 0 color-mix(in srgb, var(--der) 60%, black); cursor: pointer; }
+.mic-btn:active:not(:disabled) { transform: translateY(4px); box-shadow: 0 2px 0 color-mix(in srgb, var(--der) 60%, black); }
+.mic-btn:disabled { cursor: default; }
+.mic-btn.processing { background: var(--surface-2); color: var(--ink); box-shadow: 0 4px 0 var(--line); }
+.mic-btn.listening { background: var(--die); box-shadow: 0 6px 0 color-mix(in srgb, var(--die) 60%, black); }
+.mic-icon { font-size: 2.6rem; line-height: 1; position: relative; }
+.mic-pulse { position: absolute; inset: 0; border-radius: 50%; background: var(--die); opacity: 0; pointer-events: none; }
+.mic-btn.listening .mic-pulse { animation: mic-pulse 1.3s ease-out infinite; }
+@keyframes mic-pulse { 0% { transform: scale(1); opacity: 0.45; } 100% { transform: scale(1.6); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .mic-btn.listening .mic-pulse { animation: none; opacity: 0.25; transform: scale(1.2); }
+}
+.mic-label { font-weight: 700; }
+.heard { text-align: center; margin: 8px 0; }
+.heard-err { color: var(--die); font-weight: 600; }
+.link-btn { display: block; margin: 12px auto 0; background: none; border: 0; padding: 6px; color: inherit; opacity: 0.7; text-decoration: underline; font: inherit; font-size: 0.9rem; cursor: pointer; }

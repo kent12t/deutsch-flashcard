@@ -1,5 +1,6 @@
 import { displayDe } from "./words";
 import { canSpeak } from "./fx";
+import { canListen } from "./speech";
 import { PERSONS, VERBS, present, perfekt, prateritum } from "../data/verbs";
 
 export const shuffle = (arr) => {
@@ -121,6 +122,16 @@ export function wordQuestion(word, kind, pool, opts = {}) {
       const [de, en] = pick(ok);
       return { ...base, kind: "order", label: "Build the German sentence", prompt: en, answer: de, alt: [], tiles: shuffle(de.replace(/[,.?!]/g, "").split(/\s+/)), sentence: [de, en], speakText: de, xp: 14 };
     }
+    case "speak_read": {
+      const mine = (word.sentences || []).filter((s) => s && s[0] && s[1]);
+      if (!mine.length) return wordQuestion(word, "type", pool, opts);
+      const [de, en] = pick(mine);
+      return { ...base, kind: "speak", variant: "read", label: "Read aloud", prompt: de, sub: en, answer: de, sentence: [de, en], speakText: de, xp: 14 };
+    }
+    case "speak_say": {
+      const isNoun = word.type === "noun" && word.art && !word.plOnly;
+      return { ...base, kind: "speak", variant: "say", label: "Say it in German", prompt: word.en, answer: displayDe(word), article: isNoun ? word.art : null, wordDe: isNoun ? word.de : null, xp: 14 };
+    }
     case "intro":
       return { ...base, kind: "intro" };
     case "mc_en":
@@ -153,6 +164,10 @@ function kindFor(word, box, opts = {}) {
   const isNoun = word.type === "noun" && word.art && !word.plOnly;
   const speak = canSpeak() && !opts.noListen;
   if (opts.strict) return "type";
+  if (box >= 1 && canListen()) {
+    if (box <= 3 && word.sentences?.length && Math.random() < 1 / 6) return "speak_read";
+    if (box >= 4 && Math.random() < 1 / 6) return "speak_say";
+  }
   if (box <= 1) return pick(isNoun ? ["mc_en", "mc_de", "article"] : ["mc_en", "mc_de"]);
   const hasS = !!word.sentences?.length;
   const cloze = hasS && !!blankSentence(word);
