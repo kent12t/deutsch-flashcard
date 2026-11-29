@@ -4,6 +4,9 @@ import { registerSW } from "virtual:pwa-register";
 import App from "./App";
 import UpdateToast from "./components/UpdateToast";
 import "./styles.css";
+import { startSync } from "./lib/sync";
+
+startSync();
 
 const updateSW = registerSW({
   onNeedRefresh() {
