@@ -18,6 +18,18 @@ Live: https://deutsch-flashcard.vercel.app/
 
 Progress is stored in `localStorage`. Vocabulary is bundled in `src/data/` (no backend).
 
+## High-quality audio
+
+`speak()` plays pre-generated mp3s from `public/audio/` when available and falls back to the browser's speech synthesis otherwise.
+Generate them once (needs a TTS key; files are named by a hash of the text, existing files are skipped):
+
+```
+TTS_PROVIDER=google GOOGLE_TTS_API_KEY=... npm run audio:gen   # voice via TTS_VOICE (default de-DE-Neural2-B)
+TTS_PROVIDER=openai OPENAI_API_KEY=...      npm run audio:gen
+```
+
+Without a key it only prints how many texts and characters it would synthesise. It covers every word (with article), example sentence and grammar example, and rewrites `public/audio/manifest.json`. Commit the mp3s and manifest to ship them.
+
 ## Development
 
 ```bash

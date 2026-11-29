@@ -13,6 +13,7 @@
     "build": "vite build",
     "preview": "vite preview",
     "lint": "eslint src",
+    "audio:gen": "vite-node scripts/gen-audio.mjs",
     "test": "vitest run"
   },
   "browserslist": {
