@@ -4,7 +4,7 @@ import { Button, Header, Icon } from "../components/ui";
 import { STORIES } from "../data/stories";
 import { UNITS } from "../data/curriculum";
 import { play, speak, confetti } from "../lib/fx";
-import { setState, addXP, dayOf, useStore } from "../lib/store";
+import { setState, getState, addXP, dayOf, useStore } from "../lib/store";
 
 const XP_PER_CORRECT = 5;
 const XP_FINISH = 10;
@@ -101,7 +101,9 @@ function StoryRun({ unitId }) {
       setPicked(null);
       return;
     }
-    const xp = correct * XP_PER_CORRECT + XP_FINISH;
+    // Full reward the first time; replays only pay for beating your best (plus a small practice bonus).
+    const before = getState().stories?.[unitId];
+    const xp = before?.done ? Math.max(0, correct - before.best) * XP_PER_CORRECT + 3 : correct * XP_PER_CORRECT + XP_FINISH;
     setState((s) => {
       const prev = s.stories[unitId] || { done: false, best: 0 };
       s.stories[unitId] = { done: true, best: Math.max(prev.best, correct) };
