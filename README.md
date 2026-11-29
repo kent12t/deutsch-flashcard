@@ -24,6 +24,7 @@ Progress is stored in `localStorage`. Vocabulary is bundled in `src/data/` (no b
 npm install
 npm run dev     # http://localhost:3000
 npm run lint
+npm test         # unit tests (Vitest)
 npm run build
 ```
 

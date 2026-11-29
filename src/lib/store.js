@@ -92,7 +92,7 @@ export function dayOf(s, d = today()) {
   return s.days[d];
 }
 
-function touchStreak(s) {
+export function touchStreak(s) {
   const t = today();
   const st = s.streak;
   if (st.last === t) return;

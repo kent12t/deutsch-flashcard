@@ -22,6 +22,10 @@ export default defineConfig({
         include: /src\/.*\.jsx?$/,
         exclude: [],
     },
+    test: {
+        environment: 'node',
+        include: ['src/**/*.test.js'],
+    },
     optimizeDeps: {
         esbuildOptions: {
             loader: {
