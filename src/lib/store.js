@@ -18,6 +18,7 @@ const initial = () => ({
   days: {}, // date → { xp, correct, answered, newWords, reviews, grammar, games, perfect, maxCombo, quests: [] }
   words: {}, // key → FSRS card + counts, see recordWord
   grammar: {}, // id → { best, done, attempts }
+  stories: {}, // unitId → { done, best } (best = most questions answered correctly)
   games: { blitz: 0, match: 0, gym: 0 },
   achievements: {},
   custom: [],
@@ -102,7 +103,7 @@ export function levelInfo(xp) {
 
 // ── Day bookkeeping & streak ────────────────────────────────────────────
 export function dayOf(s, d = today()) {
-  if (!s.days[d]) s.days[d] = { xp: 0, correct: 0, answered: 0, newWords: 0, reviews: 0, grammar: 0, games: 0, perfect: 0, maxCombo: 0, quests: [] };
+  if (!s.days[d]) s.days[d] = { xp: 0, correct: 0, answered: 0, newWords: 0, reviews: 0, grammar: 0, stories: 0, games: 0, perfect: 0, maxCombo: 0, quests: [] };
   return s.days[d];
 }
 
