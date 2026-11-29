@@ -18,6 +18,10 @@ Live: https://deutsch-flashcard.vercel.app/
 
 Progress is stored in `localStorage`. Vocabulary is bundled in `src/data/` (no backend).
 
+## Cloud sync (optional)
+
+Progress can sync across devices through a Supabase project with magic-link sign-in. It is off unless `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` are set at build time. Setup and SQL: [docs/sync.md](docs/sync.md).
+
 ## Development
 
 ```bash

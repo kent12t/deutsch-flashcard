@@ -62,6 +62,19 @@ export function setState(fn) {
   listeners.forEach((l) => l());
 }
 
+/** Replace the whole state (cloud sync). Skips level-up/achievement events. */
+export function replaceState(next) {
+  state = { ...initial(), ...next };
+  persist();
+  listeners.forEach((l) => l());
+}
+
+/** Subscribe to state changes outside React. Returns an unsubscribe function. */
+export function subscribe(fn) {
+  listeners.add(fn);
+  return () => listeners.delete(fn);
+}
+
 export function useStore(selector = (s) => s) {
   return selector(useSyncExternalStore((cb) => (listeners.add(cb), () => listeners.delete(cb)), () => state));
 }

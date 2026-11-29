@@ -1,7 +1,8 @@
-import React, { useRef } from "react";
+import React, { useRef, useState } from "react";
 import { Button, Ring } from "../components/ui";
 import { useStore, setState, levelInfo, liveStreak, today, ACHIEVEMENTS, stats, resetAll, importState, getState } from "../lib/store";
 import { canSpeak, speak } from "../lib/fx";
+import { useSyncStatus, sendMagicLink, signOut, syncNow } from "../lib/sync";
 
 function Heatmap({ days, goal }) {
   const cells = [];
@@ -17,11 +18,61 @@ function Heatmap({ days, goal }) {
   return <div className="heatmap" aria-label="Activity over the last 16 weeks">{cells}</div>;
 }
 
+function SyncCard() {
+  const sy = useSyncStatus();
+  const [email, setEmail] = useState("");
+  if (!sy.configured) return null;
+  return (
+    <section className="card">
+      <div className="card-head">
+        <h2>Sync across devices</h2>
+        {sy.email && sy.syncing && <span className="muted small">syncing…</span>}
+      </div>
+      {sy.email ? (
+        <>
+          <p className="small">
+            Signed in as <b>{sy.email}</b>
+          </p>
+          <p className="muted small">{sy.lastSynced ? `Last synced ${new Date(sy.lastSynced).toLocaleString()}` : "Not synced yet"}</p>
+          <div className="row">
+            <Button variant="secondary" size="sm" disabled={sy.syncing} onClick={() => syncNow()}>
+              Sync now
+            </Button>
+            <Button variant="ghost" size="sm" onClick={() => signOut()}>
+              Sign out
+            </Button>
+          </div>
+        </>
+      ) : (
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            if (email.trim()) sendMagicLink(email.trim());
+          }}
+        >
+          <p className="muted small">Keep your progress on every device. We email you a sign-in link, no password.</p>
+          <div className="row">
+            <input type="email" required autoComplete="email" placeholder="you@example.com" aria-label="Email" className="answer-input" style={{ flex: 1, minWidth: 180 }} value={email} onChange={(e) => setEmail(e.target.value)} />
+            <Button variant="secondary" size="sm" type="submit">
+              Send magic link
+            </Button>
+          </div>
+          {sy.linkSent && <p className="small" role="status">Check your inbox for the sign-in link.</p>}
+        </form>
+      )}
+      {sy.error && <p className="small" role="alert" style={{ color: "var(--die)" }}>{sy.error}</p>}
+    </section>
+  );
+}
+
 export default function Profile() {
   const s = useStore();
   const lv = levelInfo(s.xp);
   const fileRef = useRef(null);
-  const setSetting = (k, v) => setState((st) => (st.settings[k] = v));
+  const setSetting = (k, v) => setState((st) => {
+      st.settings[k] = v;
+      st.settingsUpdatedAt = Date.now();
+    });
   const acc = s.stats.answered ? Math.round((s.stats.correct / s.stats.answered) * 100) : 0;
 
   function exportData() {
@@ -107,6 +158,8 @@ export default function Profile() {
           ))}
         </div>
       </section>
+
+      <SyncCard />
 
       <section className="card settings">
         <h2>Settings</h2>
