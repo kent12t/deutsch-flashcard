@@ -9,6 +9,7 @@ import Grammar, { LessonView } from "./screens/Grammar";
 import Words from "./screens/Words";
 import Profile from "./screens/Profile";
 import Session from "./screens/Session";
+import DeckImport from "./screens/Decks";
 import { Blitz, Match, VerbGym } from "./screens/Games";
 
 const AppCtx = createContext(null);
@@ -111,6 +112,7 @@ export default function App() {
             </nav>
           </>
         )}
+        <DeckImport />
         <div className="toasts" aria-live="polite">
           {toasts.map((t) => (
             <div key={t.id} className="toast">
