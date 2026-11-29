@@ -4,6 +4,7 @@ import { Button, Icon, Sheet, Speaker, ArticleTag } from "../components/ui";
 import { useStore, setState, MASTERED_BOX } from "../lib/store";
 import { displayDe, TYPE_LABEL, wordKey } from "../lib/words";
 import { UNITS } from "../data/curriculum";
+import { ImportListSheet, DeckList } from "./Decks";
 
 const unitName = Object.fromEntries(UNITS.map((u) => [u.id, `${u.icon} ${u.de}`]));
 unitName.custom = "★ My words";
@@ -28,6 +29,7 @@ export default function Words() {
   const [type, setType] = useState("all");
   const [sel, setSel] = useState(null);
   const [adding, setAdding] = useState(false);
+  const [importing, setImporting] = useState(false);
   const [limit, setLimit] = useState(80);
 
   const list = useMemo(() => {
@@ -52,10 +54,16 @@ export default function Words() {
     <div className="page">
       <div className="row-between">
         <h1 className="page-title">Wörter</h1>
-        <Button variant="secondary" size="sm" onClick={() => setAdding(true)}>
-          <Icon name="plus" size={16} /> Add word
-        </Button>
+        <div className="row">
+          <Button variant="secondary" size="sm" onClick={() => setImporting(true)}>
+            Import list
+          </Button>
+          <Button variant="secondary" size="sm" onClick={() => setAdding(true)}>
+            <Icon name="plus" size={16} /> Add word
+          </Button>
+        </div>
       </div>
+      <DeckList />
       <div className="search">
         <Icon name="search" size={18} />
         <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search German or English…" aria-label="Search words" />
@@ -100,6 +108,7 @@ export default function Words() {
         </Button>
       )}
       <WordSheet w={sel} onClose={() => setSel(null)} />
+      <ImportListSheet open={importing} onClose={() => setImporting(false)} />
       <AddWord open={adding} onClose={() => setAdding(false)} />
     </div>
   );

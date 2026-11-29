@@ -568,3 +568,17 @@ kbd { font-family: var(--font); }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
 }
+
+/* Decks */
+.deck-text { width: 100%; padding: 12px; border-radius: 12px; border: 2px solid var(--line); background: var(--surface); font: inherit; font-size: 0.95rem; resize: vertical; outline: none; }
+.deck-text:focus { border-color: var(--ink); }
+.deck-table { border: 1px solid var(--line); border-radius: 12px; max-height: 240px; overflow-y: auto; }
+.deck-row { display: grid; grid-template-columns: 1fr 1fr auto; gap: 8px; align-items: center; padding: 8px 12px; border-bottom: 1px solid var(--line); font-size: 0.9rem; }
+.deck-row:last-child { border-bottom: 0; }
+.deck-row.bad { grid-template-columns: 1fr; background: var(--die-soft); }
+.deck-err { color: var(--die); font-weight: 700; font-size: 0.88rem; }
+.deck-card summary { cursor: pointer; list-style: none; }
+.deck-card summary::-webkit-details-marker { display: none; }
+.deck-actions { display: flex; gap: 8px; flex-wrap: wrap; margin: 10px 0; }
+.deck-words { margin: 0; padding-left: 18px; font-size: 0.9rem; }
+.deck-practice { padding: 8px 0; border-top: 1px solid var(--line); }

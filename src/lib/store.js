@@ -243,3 +243,36 @@ export function importState(json) {
 }
 
 export const stats = { learnedCount, masteredCount, grammarDone };
+
+// ── Custom decks ────────────────────────────────────────────────────────
+const deckName = (c) => c.deck || "My words";
+
+/** Add many custom words to a deck; words whose key already exists are skipped. Returns how many were added. */
+export function addCustomWords(words, deck = "My words") {
+  const have = new Set(state.custom.map((c) => `${c.art || ""}|${c.de}`.toLowerCase()));
+  const fresh = [];
+  for (const w of words) {
+    const k = `${w.art || ""}|${w.de}`.toLowerCase();
+    if (have.has(k)) continue;
+    have.add(k);
+    fresh.push({ ...w, deck, addedAt: Date.now() });
+  }
+  if (fresh.length) setState((s) => void s.custom.push(...fresh));
+  return fresh.length;
+}
+
+export function deleteDeck(deck) {
+  setState((s) => {
+    s.custom = s.custom.filter((c) => deckName(c) !== deck);
+  });
+}
+
+export function renameDeck(from, to) {
+  const name = to.trim();
+  if (!name) return;
+  setState((s) => {
+    s.custom.forEach((c) => {
+      if (deckName(c) === from) c.deck = name;
+    });
+  });
+}

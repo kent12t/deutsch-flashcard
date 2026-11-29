@@ -4,6 +4,7 @@ import { Button, Icon } from "../components/ui";
 import { useStore, isDue } from "../lib/store";
 import { practiceSession, wordQuestion, shuffle } from "../lib/questions";
 import { canSpeak } from "../lib/fx";
+import { deckOf } from "../lib/deckio";
 
 const uniq = (ws) => [...new Map(ws.map((w) => [w.key, w])).values()];
 
@@ -25,6 +26,7 @@ export default function Practice() {
   const classWords = words.filter((w) => w.src === "class" && quizzes.includes(w.quiz));
   const levelWords = uniq(words.filter((w) => levels.includes(w.level) && w.src !== "custom"));
   const customWords = words.filter((w) => w.src === "custom");
+  const customDecks = useMemo(() => [...Map.groupBy(customWords, deckOf).entries()], [customWords]);
   const toggle = (list, set, v) => set(list.includes(v) ? (list.length > 1 ? list.filter((x) => x !== v) : list) : [...list, v]);
 
   const go = (title, questions, mode) => startSession({ title, questions, mode });
@@ -134,14 +136,28 @@ export default function Practice() {
           </div>
         </div>
 
-        <button className="action-row card" disabled={!customWords.length} onClick={() => go("My words", practiceSession(customWords, s.words, words, { count: 12 }))}>
-          <span className="action-icon">✍️</span>
-          <span>
-            <b>My words</b>
-            <small>{customWords.length ? `${customWords.length} words you added` : "Add your own words in the Wörter tab"}</small>
-          </span>
-          <Icon name="chevron" />
-        </button>
+        <div className="card">
+          <div className="card-head">
+            <h3>✍️ My words</h3>
+            <span className="muted small">{customWords.length ? `${customWords.length} words` : ""}</span>
+          </div>
+          {!customDecks.length && <p className="muted small">Add or import your own words in the Wörter tab.</p>}
+          {customDecks.map(([name, ws]) => (
+            <div key={name} className="row-between deck-practice">
+              <span>
+                <b>{name}</b> <span className="muted small">· {ws.length} words</span>
+              </span>
+              <div className="row">
+                <Button variant="secondary" size="sm" onClick={() => go(name, practiceSession(ws, s.words, words, { count: 12 }))}>
+                  Practice
+                </Button>
+                <Button variant="secondary" size="sm" onClick={() => go(`Exam · ${name}`, practiceSession(ws, s.words, words, { count: 15, strict: true }))}>
+                  Exam mode
+                </Button>
+              </div>
+            </div>
+          ))}
+        </div>
       </div>
     </div>
   );
