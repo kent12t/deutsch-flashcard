@@ -4,17 +4,20 @@ import { Button, Ring, Bar, Speaker, Sheet, ArticleTag, Icon } from "../componen
 import { useStore, questsFor, claimQuest, today, MASTERED_BOX, isDue, liveStreak } from "../lib/store";
 import { LEVELS, UNITS } from "../data/curriculum";
 import { grammarById } from "../data/grammar";
+import { STORIES } from "../data/stories";
 import { learnSession, practiceSession } from "../lib/questions";
 import { displayDe } from "../lib/words";
 import { play } from "../lib/fx";
 
-export function unitProgress(unit, words, progress, grammar) {
+export function unitProgress(unit, words, progress, grammar, stories = {}) {
   const uw = words.filter((w) => w.unit === unit.id);
   const learned = uw.filter((w) => progress[w.key]?.c > 0).length;
   const mastered = uw.filter((w) => progress[w.key]?.b >= MASTERED_BOX).length;
   const gDone = !!grammar[unit.grammar]?.done;
   const pct = uw.length ? learned / uw.length : 0;
-  return { total: uw.length, learned, mastered, gDone, pct, complete: pct >= 0.8 && gDone, words: uw };
+  const hasStory = !!STORIES[unit.id];
+  const sDone = !!stories[unit.id]?.done;
+  return { total: uw.length, learned, mastered, gDone, hasStory, sDone, pct, complete: pct >= 0.8 && gDone && (!hasStory || sDone), words: uw };
 }
 
 const greeting = () => {
@@ -24,14 +27,14 @@ const greeting = () => {
 
 export default function Home() {
   const s = useStore();
-  const { words, startSession, openLesson } = useApp();
+  const { words, startSession, openLesson, openStory } = useApp();
   const [openUnit, setOpenUnit] = useState(null);
   const todayXp = s.days[today()]?.xp || 0;
   const quests = questsFor(s);
   const due = useMemo(() => words.filter((w) => isDue(s.words[w.key])), [words, s.words]);
   const dueUnique = [...new Map(due.map((w) => [w.key, w])).values()];
 
-  const progressByUnit = useMemo(() => Object.fromEntries(UNITS.map((u) => [u.id, unitProgress(u, words, s.words, s.grammar)])), [words, s.words, s.grammar]);
+  const progressByUnit = useMemo(() => Object.fromEntries(UNITS.map((u) => [u.id, unitProgress(u, words, s.words, s.grammar, s.stories)])), [words, s.words, s.grammar, s.stories]);
   const nextUnit = UNITS.find((u) => !progressByUnit[u.id].complete) || UNITS[UNITS.length - 1];
   const np = progressByUnit[nextUnit.id];
 
@@ -48,6 +51,8 @@ export default function Home() {
       startSession({ title: `${nextUnit.de} · New words`, questions: learnSession(unitWords, s.words, words) });
     } else if (!np.gDone) {
       openLesson(nextUnit.grammar);
+    } else if (np.hasStory && !np.sDone) {
+      openStory(nextUnit.id);
     } else {
       startSession({ title: `${nextUnit.de} · Practice`, questions: practiceSession(unitWords, s.words, words) });
     }
@@ -164,7 +169,7 @@ export default function Home() {
                       <b>{u.de}</b>
                       <span className="muted small">{u.en}</span>
                       <span className="unit-meta">
-                        {p.learned}/{p.total} words {p.gDone ? "· 📐✓" : ""} {u.quiz ? <span className="chip tiny">class</span> : null}
+                        {p.learned}/{p.total} words {p.gDone ? "· 📐✓" : ""} {p.sDone ? "· 🎭✓" : ""} {u.quiz ? <span className="chip tiny">class</span> : null}
                       </span>
                     </div>
                     {current && <span className="now-tag">Up next</span>}
@@ -184,9 +189,10 @@ export default function Home() {
 
 function UnitSheet({ unit, onClose, progress }) {
   const s = useStore();
-  const { words, startSession, openLesson } = useApp();
+  const { words, startSession, openLesson, openStory } = useApp();
   if (!unit) return null;
   const g = grammarById[unit.grammar];
+  const story = STORIES[unit.id];
   const left = progress.total - progress.learned;
   const go = (cfg) => {
     onClose();
@@ -243,6 +249,22 @@ function UnitSheet({ unit, onClose, progress }) {
               <small>{progress.gDone ? `Completed · best ${Math.round((s.grammar[g.id]?.best || 0) * 100)}%` : g.en}</small>
             </span>
             {progress.gDone ? <span className="done-tag inline">✓</span> : <Icon name="chevron" />}
+          </button>
+        )}
+        {story && (
+          <button
+            className="action-row"
+            onClick={() => {
+              onClose();
+              openStory(unit.id);
+            }}
+          >
+            <span className="action-icon">🎭</span>
+            <span>
+              <b>Dialog: {story.title}</b>
+              <small>{progress.sDone ? `Completed · best ${s.stories[unit.id]?.best || 0}/${story.questions.length}` : "Read & listen, then answer questions"}</small>
+            </span>
+            {progress.sDone ? <span className="done-tag inline">✓</span> : <Icon name="chevron" />}
           </button>
         )}
         <button className="action-row" onClick={() => go({ title: `${unit.de} · Exam mode`, questions: practiceSession(progress.words, s.words, words, { count: 15, strict: true }) })}>
