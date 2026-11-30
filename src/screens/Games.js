@@ -306,7 +306,7 @@ export function Match() {
           {left.map((x, idx) => (
             <button
               key={x.id}
-              className={`match-tile de ${selL === idx ? "sel" : ""} ${wrong?.l === idx ? "bad" : ""} ${x.fresh ? "fresh" : ""}`}
+              className={`match-tile de g-${x.w.art || "none"} ${selL === idx ? "sel" : ""} ${wrong?.l === idx ? "bad" : ""} ${x.fresh ? "fresh" : ""}`}
               onClick={() => {
                 if (wrong) return;
                 play("tap");

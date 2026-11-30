@@ -21,7 +21,7 @@ export default function Grammar() {
       {LEVELS.map((lv) => (
         <section key={lv.id}>
           <h2 className="section-title">{lv.name}</h2>
-          <div className="stack">
+          <div className="stack lesson-list">
             {GRAMMAR.filter((g) => g.level === lv.id).map((g) => {
               const p = s.grammar[g.id];
               const st = stars(p?.best || 0);

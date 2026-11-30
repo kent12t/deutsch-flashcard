@@ -16,6 +16,7 @@ export default function Session({ title, questions, onExit, mode = "words", gram
   const [phase, setPhase] = useState("answer"); // answer | feedback | done
   const [result, setResult] = useState(null);
   const [combo, setCombo] = useState(0);
+  const [burst, setBurst] = useState(null);
   const run = useRef({ xp: 0, correct: 0, answered: 0, maxCombo: 0, mistakes: [], retried: new Set(), start: Date.now() });
   const autoSpeak = useStore((s) => s.settings.autoSpeak);
 
@@ -32,6 +33,12 @@ export default function Session({ title, questions, onExit, mode = "words", gram
     if (ok) {
       gained = Math.round((q.xp || 10) * (info.typo ? 0.5 : 1) * (firstTry ? 1 : 0.5)) + (newCombo >= 10 ? 4 : newCombo >= 5 ? 2 : 0);
       play(newCombo > 0 && newCombo % 5 === 0 ? "combo" : "correct");
+      if (newCombo === 5 || newCombo === 10 || (newCombo > 10 && newCombo % 10 === 0)) {
+        const id = Date.now();
+        setBurst({ n: newCombo, id });
+        confetti(newCombo >= 10 ? 90 : 45);
+        setTimeout(() => setBurst((b) => (b && b.id === id ? null : b)), 1400);
+      }
     } else play("wrong");
     if (firstTry) {
       r.answered++;
@@ -137,7 +144,12 @@ export default function Session({ title, questions, onExit, mode = "words", gram
   return (
     <div className="session">
       <SessionTop onExit={onExit} progress={progress} combo={combo} title={title} />
-      <div className="session-body" key={idx}>
+      {burst && (
+        <div className="combo-burst" key={burst.id} role="status">
+          <span>×{burst.n}</span> Combo!
+        </div>
+      )}
+      <div className={`session-body ${phase === "feedback" ? "has-fb" : ""}`} key={idx}>
         {q.retry && <div className="retry-tag">↺ Let&rsquo;s try that one again</div>}
         {q.kind === "intro" && <Intro q={q} onNext={next} autoSpeak={autoSpeak} />}
         {q.kind === "mc" && <Choice q={q} onAnswer={grade} phase={phase} autoSpeak={autoSpeak} />}
@@ -145,8 +157,28 @@ export default function Session({ title, questions, onExit, mode = "words", gram
         {q.kind === "type" && <TypeQ q={q} onAnswer={grade} phase={phase} />}
         {q.kind === "speak" && <SpeakQ q={q} onAnswer={grade} onSkip={skipSpeaking} phase={phase} />}
         {q.kind === "order" && <OrderQ q={q} onAnswer={grade} phase={phase} />}
+        {phase === "answer" && <KeyHints kind={q.kind} n={q.options?.length} />}
       </div>
       {phase === "feedback" && <Feedback q={q} result={result} onNext={next} />}
+    </div>
+  );
+}
+
+function KeyHints({ kind, n }) {
+  const keys =
+    kind === "mc" ? [[`1–${n || 4}`, "choose"]] :
+    kind === "article" ? [["D E S", "or"], ["1 2 3", "choose"]] :
+    kind === "type" ? [["Enter", "check"]] :
+    kind === "order" ? [["Enter", "check"], ["⌫", "undo"]] :
+    kind === "intro" ? [["Enter", "got it"]] : [];
+  if (!keys.length) return null;
+  return (
+    <div className="key-hints" aria-hidden="true">
+      {keys.map(([k, l]) => (
+        <span key={k}>
+          <kbd>{k}</kbd> {l}
+        </span>
+      ))}
     </div>
   );
 }
@@ -248,7 +280,7 @@ function Choice({ q, onAnswer, phase, autoSpeak }) {
     onAnswer(i === q.answer, { given: q.options[i] });
   }
   return (
-    <div className="q">
+    <div className={`q ${q.speakPrompt && q.word?.art ? `q-edge g-${q.word.art}` : ""}`}>
       <div className="q-label">{q.label}</div>
       {q.word && !q.listen && <WordHead word={q.word} />}
       {q.listen ? (
@@ -304,8 +336,13 @@ function ArticleQ({ q, onAnswer, phase }) {
   const [picked, setPicked] = useState(null);
   useEffect(() => {
     const k = (e) => {
+      if (phase !== "answer" || e.metaKey || e.ctrlKey || e.altKey) return;
       const n = parseInt(e.key, 10);
-      if (phase === "answer" && n >= 1 && n <= 3) choose(ARTICLES[n - 1]);
+      if (n >= 1 && n <= 3) choose(ARTICLES[n - 1]);
+      else {
+        const i = ["d", "e", "s"].indexOf(e.key.toLowerCase());
+        if (i >= 0) choose(ARTICLES[i]);
+      }
     };
     window.addEventListener("keydown", k);
     return () => window.removeEventListener("keydown", k);

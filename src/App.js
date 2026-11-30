@@ -92,7 +92,7 @@ export default function App() {
 
   return (
     <AppCtx.Provider value={ctx}>
-      <div className="app">
+      <div className={`app ${overlayEl ? "app-overlay" : "app-shell"}`}>
         {overlayEl ? (
           <div className="overlay">{overlayEl}</div>
         ) : (
@@ -106,6 +106,14 @@ export default function App() {
               {tab === "profile" && <Profile />}
             </main>
             <nav className="tabbar" aria-label="Main">
+              <button className="rail-brand" onClick={() => setTab("home")} aria-label="Home">
+                <span className="brand-flag" aria-hidden="true">
+                  <i />
+                  <i />
+                  <i />
+                </span>
+                <span className="brand-name">Deutsch</span>
+              </button>
               {TABS.map((t) => (
                 <button key={t.id} className={`tab ${tab === t.id ? "active" : ""}`} onClick={() => setTab(t.id)} aria-current={tab === t.id ? "page" : undefined}>
                   <Icon name={t.icon} size={22} />

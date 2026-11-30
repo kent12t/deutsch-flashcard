@@ -1,0 +1,70 @@
+/* ── Layout: responsive grids and the desktop shell ─────────────────── */
+.rail-brand { display: none; }
+.main { container-type: inline-size; container-name: main; }
+
+/* Mid widths: sessions, stories and lessons stay centred */
+@media (min-width: 640px) {
+  .app { max-width: 720px; }
+  .session-body, .lesson-body, .story-body { padding-left: 24px; padding-right: 24px; }
+}
+
+/* Content grids respond to the width of the content column */
+@container main (min-width: 560px) {
+  .game-grid { grid-template-columns: repeat(4, 1fr); }
+  .ach-grid { grid-template-columns: repeat(4, 1fr); }
+  .stat-grid { grid-template-columns: repeat(4, 1fr); }
+  .filters { max-width: 560px; }
+}
+@container main (min-width: 760px) {
+  .word-list { display: grid; grid-template-columns: 1fr 1fr; column-gap: 0; }
+  .word-list .word-row:nth-child(odd) { border-right: 1px solid var(--line); }
+  .lesson-list { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+  .ach-grid { grid-template-columns: repeat(6, 1fr); }
+}
+@container main (min-width: 980px) {
+  .lesson-list { grid-template-columns: repeat(3, 1fr); }
+  .game-grid { gap: 14px; }
+}
+
+/* ── Desktop: left navigation rail ──────────────────────────────────── */
+@media (min-width: 1024px) {
+  .app-shell { max-width: none; margin: 0; padding-left: 232px; }
+  .app-shell .topbar, .app-shell .main { max-width: 1100px; margin-left: auto; margin-right: auto; width: 100%; }
+  .app-shell .topbar { padding: 18px 32px 6px; justify-content: flex-end; background: transparent; backdrop-filter: none; position: static; }
+  .app-shell .topbar .brand { display: none; }
+  .app-shell .main { padding: 0 32px 48px; }
+  .app-shell .page { gap: 20px; }
+
+  .app-shell .tabbar {
+    left: 0; top: 0; bottom: 0; transform: none; width: 232px; max-width: none;
+    display: flex; flex-direction: column; gap: 4px;
+    border-top: 0; border-right: 2px solid var(--line);
+    padding: 22px 14px;
+  }
+  .rail-brand { display: flex; align-items: center; gap: 10px; background: none; border: 0; padding: 4px 10px 22px; color: var(--ink); }
+  .rail-brand .brand-name { font-family: var(--display); font-weight: 800; font-size: 1.5rem; letter-spacing: -0.03em; }
+  .rail-brand .brand-flag { width: 26px; grid-template-rows: repeat(3, 6px); }
+  .app-shell .tab {
+    flex-direction: row; justify-content: flex-start; gap: 14px;
+    padding: 12px 14px; font-size: 1rem; border-radius: 14px;
+  }
+  .app-shell .tab:hover { background: var(--surface-2); color: var(--ink); }
+  .app-shell .tab.active { background: var(--surface-2); color: var(--ink); }
+  .app-shell .tab.active::after { content: none; }
+  .app-shell .tab.active { box-shadow: inset 4px 0 0 var(--gold); }
+
+  .page-title { font-size: 2.4rem; }
+  .sheet-backdrop { align-items: center; }
+  .sheet { border-radius: 24px; max-width: 560px; }
+}
+
+/* Sessions and stories: a centred reading column on big screens */
+@media (min-width: 1024px) {
+  .app-overlay { max-width: 720px; }
+  .session-body { padding-top: 40px; }
+  .feedback .fb-inner { border-radius: 22px; margin-bottom: 24px; padding-left: 24px; padding-right: 24px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .combo-burst { animation: none; }
+}

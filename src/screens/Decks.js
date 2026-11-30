@@ -1,8 +1,7 @@
 import React, { useEffect, useMemo, useState } from "react";
-import { Button, Icon, Sheet } from "../components/ui";
+import { Button, Icon, Sheet, ArticleTag } from "../components/ui";
 import { useStore, addCustomWords, deleteDeck, renameDeck } from "../lib/store";
 import { DEFAULT_DECK, deckOf, parseList, decodeDeck, deckLink } from "../lib/deckio";
-import { displayDe } from "../lib/words";
 
 const EXAMPLE = "der Tisch, -e – table\nschön – beautiful\ngehen – to go";
 
@@ -18,8 +17,10 @@ function WordTable({ rows }) {
             </>
           ) : (
             <>
-              <span className="deck-line">
-                <b>{displayDe(r.word)}</b>
+              <span className={`deck-line g-${r.word.art || "none"}`}>
+                <b>
+                  <ArticleTag art={r.word.art} /> {r.word.de}
+                </b>
                 {r.word.plOnly ? " (Pl.)" : r.word.pl ? `, ${r.word.pl}` : ""}
               </span>
               <span>{r.word.en}</span>
@@ -121,8 +122,11 @@ function DeckCard({ name, words }) {
       </div>
       <ul className="deck-words">
         {words.map((w, i) => (
-          <li key={i}>
-            <b>{displayDe(w)}</b> <span className="muted">{w.en}</span>
+          <li key={i} className={`g-${w.art || "none"}`}>
+            <b>
+              <ArticleTag art={w.art} /> {w.de}
+            </b>{" "}
+            <span className="muted">{w.en}</span>
           </li>
         ))}
       </ul>
