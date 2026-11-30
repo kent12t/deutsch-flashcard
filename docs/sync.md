@@ -60,5 +60,5 @@ The anon key is safe to ship; row level security restricts each user to their ow
 
 Free Supabase projects pause after about a week without activity. `vercel.json` schedules a Vercel Cron
 (Mondays 06:23 UTC) that calls `api/keepalive.js`, which runs one tiny query. It reads `SUPABASE_URL` /
-`SUPABASE_ANON_KEY`, falling back to the `VITE_` or `NEXT_PUBLIC_` names. Set `CRON_SECRET` in Vercel to
+`SUPABASE_PUBLISHABLE_KEY` or the legacy `SUPABASE_ANON_KEY`, falling back to the `VITE_` or `NEXT_PUBLIC_` names. Set `CRON_SECRET` in Vercel to
 reject calls that aren't from the cron. Check the last run under Project → Settings → Cron Jobs.
