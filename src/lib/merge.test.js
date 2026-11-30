@@ -222,3 +222,12 @@ describe("general", () => {
     expect(merge(null, x)).toBe(x);
   });
 });
+
+describe("profile merge", () => {
+  it("takes the newer profile and falls back to local on ties", () => {
+    const l = { profile: { name: "A", avatar: null }, profileUpdatedAt: 1 };
+    const r = { profile: { name: "B", avatar: "img" }, profileUpdatedAt: 2 };
+    expect(mergeStates(l, r).profile).toEqual({ name: "B", avatar: "img" });
+    expect(mergeStates({ ...l, profileUpdatedAt: 2 }, r).profile).toEqual({ name: "A", avatar: null });
+  });
+});

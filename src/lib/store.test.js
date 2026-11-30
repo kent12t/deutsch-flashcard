@@ -119,3 +119,41 @@ describe("levelInfo", () => {
     expect(levelInfo(1e6).title).toBe("Sprachgenie");
   });
 });
+
+describe("profile and data safety", () => {
+  const mem = () => {
+    const m = new Map();
+    return { getItem: (k) => (m.has(k) ? m.get(k) : null), setItem: (k, v) => m.set(k, String(v)), removeItem: (k) => m.delete(k) };
+  };
+  const load = async () => {
+    vi.resetModules();
+    return import("./store");
+  };
+
+  it("saves name/avatar and reloads them", async () => {
+    vi.stubGlobal("localStorage", mem());
+    const a = await load();
+    a.setProfile({ name: "Anna", avatar: "data:image/jpeg;base64,xx" });
+    const b = await load();
+    expect(b.getState().profile).toEqual({ name: "Anna", avatar: "data:image/jpeg;base64,xx" });
+  });
+
+  it("keeps an unreadable save instead of overwriting it", async () => {
+    const ls = mem();
+    ls.setItem("deutsch-flashcard:v2", "{broken");
+    vi.stubGlobal("localStorage", ls);
+    const a = await load();
+    a.setProfile({ name: "X" });
+    expect(ls.getItem("deutsch-flashcard:v2:corrupt")).toBe("{broken");
+  });
+
+  it("can undo a reset", async () => {
+    vi.stubGlobal("localStorage", mem());
+    const a = await load();
+    a.setState((s) => void (s.xp = 123));
+    a.resetAll();
+    expect(a.getState().xp).toBe(0);
+    expect(a.restoreBackup()).toBe(true);
+    expect(a.getState().xp).toBe(123);
+  });
+});

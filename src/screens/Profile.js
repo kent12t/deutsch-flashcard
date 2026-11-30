@@ -1,7 +1,8 @@
 import React, { useRef, useState } from "react";
 import { Button, Ring, Rich } from "../components/ui";
 import { T, useT } from "../lib/i18n";
-import { useStore, setState, levelInfo, liveStreak, today, ACHIEVEMENTS, stats, resetAll, importState, getState } from "../lib/store";
+import { useStore, setState, levelInfo, liveStreak, today, ACHIEVEMENTS, stats, resetAll, importState, getState, setProfile, hasBackup, restoreBackup } from "../lib/store";
+import { resizeAvatar } from "../lib/avatar";
 import { canSpeak, speak } from "../lib/fx";
 import { hasRecognition } from "../lib/speech";
 import { useSyncStatus, sendMagicLink, signOut, syncNow } from "../lib/sync";
@@ -74,6 +75,20 @@ export default function Profile() {
   const t = useT();
   const lv = levelInfo(s.xp);
   const fileRef = useRef(null);
+  const photoRef = useRef(null);
+  const [name, setName] = useState(s.profile?.name || "");
+  const avatar = s.profile?.avatar || "./assets/kent.png";
+  const saveName = () => {
+    const n = name.trim().slice(0, 30);
+    setName(n);
+    if (n !== (s.profile?.name || "")) setProfile({ name: n });
+  };
+  function pickPhoto(e) {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file) return;
+    resizeAvatar(file).then((a) => setProfile({ avatar: a }), (err) => alert(err.message));
+  }
   const setSetting = (k, v) => setState((st) => {
       st.settings[k] = v;
       st.settingsUpdatedAt = Date.now();
@@ -105,9 +120,30 @@ export default function Profile() {
     <div className="page">
       <section className="card profile-hero">
         <Ring value={lv.pct} size={96} stroke={8} color="var(--gold)">
-          <img src="./assets/kent.png" alt="" className="avatar" />
+          <img src={avatar} alt="" className="avatar" />
         </Ring>
         <div>
+          <input
+            className="name-input"
+            value={name}
+            maxLength={30}
+            placeholder={t("profile.namePlaceholder")}
+            aria-label={t("profile.name")}
+            onChange={(e) => setName(e.target.value)}
+            onBlur={saveName}
+            onKeyDown={(e) => e.key === "Enter" && e.currentTarget.blur()}
+          />
+          <div className="row photo-row">
+            <button className="link-btn" onClick={() => photoRef.current?.click()}>
+              <T k="profile.changePhoto" />
+            </button>
+            {s.profile?.avatar && (
+              <button className="link-btn" onClick={() => setProfile({ avatar: null })}>
+                <T k="profile.removePhoto" />
+              </button>
+            )}
+            <input ref={photoRef} type="file" accept="image/*" hidden onChange={pickPhoto} />
+          </div>
           <div className="eyebrow"><T k="profile.level" vars={{ n: lv.level }} /></div>
           <h1>{lv.title}</h1>
           <div className="muted small">
@@ -267,6 +303,14 @@ export default function Profile() {
             <T k="profile.resetBtn" />
           </Button>
         </div>
+        {hasBackup() && (
+          <div className="setting">
+            <span><T k="profile.undo" /></span>
+            <Button variant="secondary" size="sm" onClick={() => restoreBackup() && alert(t("profile.restored"))}>
+              <T k="profile.undoBtn" />
+            </Button>
+          </div>
+        )}
         <p className="muted small"><T k="profile.saved" /></p>
       </section>
 

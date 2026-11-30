@@ -1,7 +1,7 @@
 import React, { createContext, useContext, useEffect, useMemo, useState } from "react";
 import { Icon, Ring, Rich } from "./components/ui";
 import { T, useT, useUiLang, t as tr } from "./lib/i18n";
-import { useStore, onEvent, levelInfo, liveStreak, today } from "./lib/store";
+import { useStore, onEvent, requestPersistence, levelInfo, liveStreak, today } from "./lib/store";
 import { buildWords } from "./lib/words";
 import { play, confetti } from "./lib/fx";
 import Home from "./screens/Home";
@@ -37,6 +37,10 @@ export default function App() {
   const words = useMemo(() => buildWords(custom), [custom]);
   const t = useT();
   const lang = useUiLang();
+
+  useEffect(() => {
+    requestPersistence();
+  }, []);
 
   useEffect(() => {
     document.documentElement.lang = lang;

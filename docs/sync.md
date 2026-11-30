@@ -55,3 +55,10 @@ The anon key is safe to ship; row level security restricts each user to their ow
   - grammar / games / stats: max per field, `done` if either is done; achievements: union, earliest time;
   - custom words: union by word key; settings (and daily goal): newer `settingsUpdatedAt` wins, local wins if missing.
 - Resetting progress locally does not delete the cloud copy, and the next sync will restore it.
+
+## Keeping a free project awake
+
+Free Supabase projects pause after about a week without activity. `vercel.json` schedules a Vercel Cron
+(Mondays 06:23 UTC) that calls `api/keepalive.js`, which runs one tiny query. It reads `SUPABASE_URL` /
+`SUPABASE_PUBLISHABLE_KEY` or the legacy `SUPABASE_ANON_KEY`, falling back to the `VITE_` or `NEXT_PUBLIC_` names. Set `CRON_SECRET` in Vercel to
+reject calls that aren't from the cron. Check the last run under Project → Settings → Cron Jobs.
