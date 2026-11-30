@@ -5,12 +5,15 @@ import { useStore, isDue } from "../lib/store";
 import { practiceSession, wordQuestion, shuffle } from "../lib/questions";
 import { canSpeak } from "../lib/fx";
 import { deckOf } from "../lib/deckio";
+import { useCurrentUnit, nextStep } from "./Home";
 
 const uniq = (ws) => [...new Map(ws.map((w) => [w.key, w])).values()];
 
 export default function Practice() {
   const s = useStore();
-  const { words, startSession, openGame } = useApp();
+  const app = useApp();
+  const { words, startSession, openGame, setTab } = app;
+  const { unit: curUnit, np: curNp } = useCurrentUnit();
   const [quizzes, setQuizzes] = useState(["1", "2", "3", "4"]);
   const [levels, setLevels] = useState(["A1"]);
 
@@ -35,16 +38,30 @@ export default function Practice() {
     <div className="page">
       <h1 className="page-title">Üben</h1>
 
-      <section className={`card review-card ${due.length ? "" : "calm"}`}>
-        <div>
-          <div className="eyebrow">Spaced repetition</div>
-          <h2>{due.length ? `${due.length} words ready for review` : "Nothing due right now"}</h2>
-          <p className="muted small">{due.length ? "Reviewing at the right moment moves words into long-term memory." : known.length ? "Come back later — your words are resting in memory." : "Learn some words first on the Lernen tab."}</p>
-        </div>
-        <Button size="lg" disabled={!due.length} onClick={() => go("Daily review", practiceSession(due, s.words, words, { count: 15 }), "review")}>
-          Review now
-        </Button>
-      </section>
+      {!due.length && !known.length ? (
+        <section className="card review-card calm">
+          <div>
+            <h2>Nothing to review yet.</h2>
+            <p className="muted small">Words you learn show up here when it is time to review them.</p>
+            <button className="pr-empty-link" onClick={() => nextStep(curUnit, curNp, s, words, app).run()}>
+              Learn your first words <Icon name="chevron" size={16} />
+            </button>
+          </div>
+        </section>
+      ) : (
+        <section className={`card review-card ${due.length ? "" : "calm"}`}>
+          <div>
+            <div className="eyebrow">Spaced repetition</div>
+            <h2>{due.length ? `${due.length} words ready for review` : "Nothing due right now"}</h2>
+            <p className="muted small">{due.length ? "Reviewing at the right moment moves words into long-term memory." : "Come back later — your words are resting in memory."}</p>
+          </div>
+          {due.length > 0 && (
+            <Button size="lg" onClick={() => go("Daily review", practiceSession(due, s.words, words, { count: 15 }), "review")}>
+              Review now
+            </Button>
+          )}
+        </section>
+      )}
 
       <h2 className="section-title">Arcade</h2>
       <div className="game-grid">
@@ -83,13 +100,13 @@ export default function Practice() {
 
       <h2 className="section-title">Focus</h2>
       <div className="stack">
-        <button className="action-row card" disabled={!weak.length} onClick={() => go("Weak words", practiceSession(weak, s.words, words, { count: 12 }))}>
+        <button className={`action-row card ${weak.length ? "" : "hm-row-static"}`} onClick={() => weak.length && go("Weak words", practiceSession(weak, s.words, words, { count: 12 }))}>
           <span className="action-icon">🩹</span>
           <span>
             <b>Weak words</b>
-            <small>{weak.length ? `Your ${weak.length} most-missed words` : "No mistakes yet — nice!"}</small>
+            <small>{weak.length ? `Your ${weak.length} most-missed words` : "Words you miss will show up here"}</small>
           </span>
-          <Icon name="chevron" />
+          {weak.length > 0 && <Icon name="chevron" />}
         </button>
 
         <div className="card">
@@ -141,7 +158,14 @@ export default function Practice() {
             <h3>✍️ My words</h3>
             <span className="muted small">{customWords.length ? `${customWords.length} words` : ""}</span>
           </div>
-          {!customDecks.length && <p className="muted small">Add or import your own words in the Wörter tab.</p>}
+          {!customDecks.length && (
+            <>
+              <p className="muted small">Import your class list or add words.</p>
+              <button className="pr-empty-link" onClick={() => setTab("words")}>
+                Open Wörter <Icon name="chevron" size={16} />
+              </button>
+            </>
+          )}
           {customDecks.map(([name, ws]) => (
             <div key={name} className="row-between deck-practice">
               <span>
