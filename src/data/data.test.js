@@ -75,3 +75,14 @@ describe("word extras", () => {
     expect(missing).toEqual([]);
   });
 });
+
+describe("example sentences", () => {
+  it("contain their word often enough for cloze questions", async () => {
+    // Guards against sentences that don't use the word they illustrate (cloze falls back to other kinds when it can't blank one).
+    const { buildWords } = await import("../lib/words.js");
+    const { blankSentence } = await import("../lib/questions.js");
+    const words = buildWords();
+    const ok = words.filter((w) => blankSentence(w)).length;
+    expect(ok / words.length).toBeGreaterThan(0.9);
+  });
+});

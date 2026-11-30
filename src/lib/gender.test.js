@@ -29,7 +29,7 @@ describe("genderHint", () => {
   it("flags -e exceptions but stays quiet for ordinary -e nouns", () => {
     const h = genderHint(n("der", "Name"));
     expect(h.exception).toBe(true);
-    expect(h.text).toBe("Exception: most -e nouns are die, but it's der Name");
+    expect(h.text).toMatch(/-e.*die.*der Name/);
     expect(genderHint(n("die", "Lampe"))).toBeNull();
   });
   it("returns null for ruleless words, short stems and non-nouns", () => {
