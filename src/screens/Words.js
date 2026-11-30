@@ -5,14 +5,15 @@ import { useStore, setState, MASTERED_BOX } from "../lib/store";
 import { displayDe, TYPE_LABEL, wordKey } from "../lib/words";
 import { UNITS } from "../data/curriculum";
 import { ImportListSheet, DeckList } from "./Decks";
+import { T, useT } from "../lib/i18n";
 
 const unitName = Object.fromEntries(UNITS.map((u) => [u.id, `${u.icon} ${u.de}`]));
-unitName.custom = "★ My words";
 
 function Dots({ box }) {
+  const t = useT();
   const n = box == null ? 0 : Math.min(5, box);
   return (
-    <span className="dots" aria-label={`Strength ${n} of 5`}>
+    <span className="dots" aria-label={t("words.strength", { n })}>
       {[1, 2, 3, 4, 5].map((i) => (
         <i key={i} className={i <= n ? "on" : ""} />
       ))}
@@ -22,6 +23,7 @@ function Dots({ box }) {
 
 export default function Words() {
   const s = useStore();
+  const t = useT();
   const { words } = useApp();
   const [q, setQ] = useState("");
   const [level, setLevel] = useState("all");
@@ -56,41 +58,41 @@ export default function Words() {
         <h1 className="page-title">Wörter</h1>
         <div className="row">
           <Button variant="secondary" size="sm" onClick={() => setImporting(true)}>
-            Import list
+            <T k="common.importList" />
           </Button>
           <Button variant="secondary" size="sm" onClick={() => setAdding(true)}>
-            <Icon name="plus" size={16} /> Add word
+            <Icon name="plus" size={16} /> <T k="words.add" />
           </Button>
         </div>
       </div>
       <DeckList />
       <div className="search">
         <Icon name="search" size={18} />
-        <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search German or English…" aria-label="Search words" />
+        <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("words.searchPlace")} aria-label={t("words.searchLabel")} />
       </div>
       <div className="filters">
-        <select value={level} onChange={(e) => setLevel(e.target.value)} aria-label="Level">
-          <option value="all">All levels</option>
+        <select value={level} onChange={(e) => setLevel(e.target.value)} aria-label={t("words.level")}>
+          <option value="all">{t("words.allLevels")}</option>
           <option>A1</option>
           <option>A2</option>
           <option>B1</option>
-          <option value="★">My words</option>
+          <option value="★">{t("common.myWords")}</option>
         </select>
-        <select value={type} onChange={(e) => setType(e.target.value)} aria-label="Type">
-          <option value="all">All types</option>
-          <option value="noun">Nouns</option>
-          <option value="verb">Verbs</option>
-          <option value="adj">Adjectives</option>
-          <option value="other">Other</option>
+        <select value={type} onChange={(e) => setType(e.target.value)} aria-label={t("words.type")}>
+          <option value="all">{t("words.allTypes")}</option>
+          <option value="noun">{t("words.nouns")}</option>
+          <option value="verb">{t("words.verbs")}</option>
+          <option value="adj">{t("words.adjectives")}</option>
+          <option value="other">{t("words.other")}</option>
         </select>
-        <select value={status} onChange={(e) => setStatus(e.target.value)} aria-label="Status">
-          <option value="all">Any status</option>
-          <option value="new">New</option>
-          <option value="learning">Learning</option>
-          <option value="mastered">Mastered</option>
+        <select value={status} onChange={(e) => setStatus(e.target.value)} aria-label={t("words.status")}>
+          <option value="all">{t("words.anyStatus")}</option>
+          <option value="new">{t("words.statusNew")}</option>
+          <option value="learning">{t("words.statusLearning")}</option>
+          <option value="mastered">{t("words.statusMastered")}</option>
         </select>
       </div>
-      <p className="muted small">{list.length} words</p>
+      <p className="muted small"><T k="common.words" vars={{ n: list.length }} /></p>
       <div className="word-list">
         {list.slice(0, limit).map((w) => (
           <button key={w.key + w.en + w.unit} className={`word-row g-${w.art || "none"}`} onClick={() => setSel(w)}>
@@ -104,7 +106,7 @@ export default function Words() {
       </div>
       {list.length > limit && (
         <Button variant="ghost" block onClick={() => setLimit(limit + 120)}>
-          Show more
+          <T k="words.showMore" />
         </Button>
       )}
       <WordSheet w={sel} onClose={() => setSel(null)} />
@@ -116,6 +118,7 @@ export default function Words() {
 
 function WordSheet({ w, onClose }) {
   const s = useStore();
+  const t = useT();
   if (!w) return null;
   const p = s.words[w.key];
   return (
@@ -124,28 +127,28 @@ function WordSheet({ w, onClose }) {
         <div className="intro-de">
           <ArticleTag art={w.art} /> {w.de} <Speaker text={displayDe(w)} size={24} />
         </div>
-        {w.pl && <div className="intro-pl">Plural: die {w.pl}</div>}
+        {w.pl && <div className="intro-pl"><T k="session.pluralLine" vars={{ pl: w.pl }} /></div>}
         <div className="intro-en">{w.en}</div>
       </div>
       <div className="unit-stats">
         <div>
           <b>{p?.c || 0}</b>
-          <span>correct</span>
+          <span><T k="words.correct" /></span>
         </div>
         <div>
           <b>{p?.w || 0}</b>
-          <span>missed</span>
+          <span><T k="words.missed" /></span>
         </div>
         <div>
           <b>
             <Dots box={p?.b} />
           </b>
-          <span>strength</span>
+          <span><T k="words.strengthLabel" /></span>
         </div>
       </div>
       <p className="muted small">
-        {unitName[w.unit]} · {w.level}
-        {p ? ` · next review ${p.due <= Date.now() ? "now" : new Date(p.due).toLocaleDateString()}` : " · not learned yet"}
+        {w.unit === "custom" ? `★ ${t("common.myWords")}` : unitName[w.unit]} · {w.level}
+        {p ? ` · ${t("words.nextReview", { when: p.due <= Date.now() ? t("words.now") : new Date(p.due).toLocaleDateString() })}` : ` · ${t("words.notLearned")}`}
       </p>
       {w.src === "custom" && (
         <Button
@@ -157,7 +160,7 @@ function WordSheet({ w, onClose }) {
             onClose();
           }}
         >
-          <Icon name="trash" size={16} /> Delete word
+          <Icon name="trash" size={16} /> <T k="words.delete" />
         </Button>
       )}
     </Sheet>
@@ -165,6 +168,7 @@ function WordSheet({ w, onClose }) {
 }
 
 function AddWord({ open, onClose }) {
+  const t = useT();
   const [f, setF] = useState({ de: "", en: "", art: "", pl: "", type: "noun" });
   const set = (k) => (e) => setF({ ...f, [k]: e.target.value });
   const valid = f.de.trim() && f.en.trim() && (f.type !== "noun" || f.art);
@@ -178,11 +182,11 @@ function AddWord({ open, onClose }) {
     onClose();
   }
   return (
-    <Sheet open={open} title="Add your own word" onClose={onClose}>
+    <Sheet open={open} title={t("words.addTitle")} onClose={onClose}>
       <form className="form" onSubmit={save}>
-        <p className="muted small">Heard a word in a song, a show, on the street? Save it here and it joins your reviews.</p>
+        <p className="muted small"><T k="words.addIntro" /></p>
         <label>
-          Type
+          <T k="words.type" />
           <div className="seg">
             {["noun", "verb", "adj", "other"].map((t) => (
               <button type="button" key={t} className={f.type === t ? "on" : ""} onClick={() => setF({ ...f, type: t })}>
@@ -193,7 +197,7 @@ function AddWord({ open, onClose }) {
         </label>
         {f.type === "noun" && (
           <label>
-            Article
+            <T k="words.article" />
             <div className="article-row small">
               {["der", "die", "das"].map((a) => (
                 <button type="button" key={a} className={`art-btn art-btn-${a} ${f.art === a ? "selected" : ""}`} onClick={() => setF({ ...f, art: a })}>
@@ -204,21 +208,21 @@ function AddWord({ open, onClose }) {
           </label>
         )}
         <label>
-          German
-          <input value={f.de} onChange={set("de")} placeholder={f.type === "noun" ? "Schmetterling" : "z. B. träumen"} lang="de" />
+          <T k="words.german" />
+          <input value={f.de} onChange={set("de")} placeholder={f.type === "noun" ? "Schmetterling" : t("words.placeVerb")} lang="de" />
         </label>
         {f.type === "noun" && (
           <label>
-            Plural <span className="muted">(optional)</span>
+            <T k="words.plural" />
             <input value={f.pl} onChange={set("pl")} placeholder="Schmetterlinge" lang="de" />
           </label>
         )}
         <label>
-          English
+          <T k="words.english" />
           <input value={f.en} onChange={set("en")} placeholder="butterfly" />
         </label>
         <Button type="submit" size="lg" block disabled={!valid}>
-          Save word
+          <T k="words.save" />
         </Button>
       </form>
     </Sheet>

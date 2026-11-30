@@ -689,3 +689,7 @@ kbd { font-family: var(--font); }
 .q.q-edge.g-die > .q-prompt { border-left-color: var(--die); }
 .q.q-edge.g-das > .q-prompt { border-left-color: var(--das); }
 @media (prefers-reduced-motion: reduce) { .session-body { animation: none; } }
+
+/* Progressive immersion: English tooltip on German UI strings (long-press / hover) */
+.t-tip { -webkit-touch-callout: none; }
+.t-bubble { position: fixed; z-index: 400; transform: translate(-50%, calc(-100% - 8px)); max-width: min(260px, 86vw); padding: 6px 10px; border-radius: 10px; background: var(--brand); color: var(--brand-ink); font-size: 0.8rem; font-weight: 600; line-height: 1.3; text-align: center; box-shadow: 0 6px 20px rgba(0,0,0,0.25); pointer-events: none; animation: toastin 0.2s ease-out; }

@@ -1,5 +1,6 @@
 // Forgiving-but-honest answer checking.
 // Returns { ok, note } — ok=true with a note means "accepted, but here's a nitpick".
+import { t } from "./i18n";
 
 const clean = (s) =>
   (s || "")
@@ -54,11 +55,11 @@ export function check(input, accepted, opts = {}) {
   const list = (Array.isArray(accepted) ? accepted : [accepted]).flatMap(alternatives);
 
   for (const a of list) if (given === a) return { ok: true };
-  for (const a of list) if (given.toLowerCase() === a.toLowerCase()) return { ok: true, note: opts.caseNote || `Watch the capitals: **${a}**`, matched: a };
-  for (const a of list) if (deUmlaut(given).toLowerCase() === deUmlaut(a).toLowerCase()) return { ok: true, note: `Use the special letters: **${a}**`, matched: a };
+  for (const a of list) if (given.toLowerCase() === a.toLowerCase()) return { ok: true, note: opts.caseNote || t("answer.capitals", { a }), matched: a };
+  for (const a of list) if (deUmlaut(given).toLowerCase() === deUmlaut(a).toLowerCase()) return { ok: true, note: t("answer.umlauts", { a }), matched: a };
   if (typos) {
     for (const a of list) {
-      if (a.length >= 5 && levenshtein(given.toLowerCase(), a.toLowerCase()) === 1) return { ok: true, typo: true, note: `Small typo — it's **${a}**`, matched: a };
+      if (a.length >= 5 && levenshtein(given.toLowerCase(), a.toLowerCase()) === 1) return { ok: true, typo: true, note: t("answer.typo", { a }), matched: a };
     }
   }
   return { ok: false, expected: list[0] };

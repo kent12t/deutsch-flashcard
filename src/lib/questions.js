@@ -1,4 +1,5 @@
 import { displayDe } from "./words";
+import { t } from "./i18n";
 import { canSpeak } from "./fx";
 import { canListen } from "./speech";
 import { PERSONS, VERBS, present, perfekt, prateritum } from "../data/verbs";
@@ -12,6 +13,8 @@ export const shuffle = (arr) => {
   return a;
 };
 const pick = (arr) => arr[(Math.random() * arr.length) | 0];
+/** A question label plus its string key (the key lets the UI show the English tooltip). */
+const lab = (key) => ({ label: t(key), lk: key });
 
 function distractors(word, pool, field, n = 3) {
   const same = pool.filter((w) => w.type === word.type && w[field] !== word[field] && w.key !== word.key);
@@ -109,49 +112,49 @@ export function wordQuestion(word, kind, pool, opts = {}) {
     case "cloze": {
       const b = blankSentence(word);
       if (!b) return wordQuestion(word, "type", pool, opts);
-      return { ...base, kind: "type", cloze: true, gap: true, label: "Fill the gap", prompt: b.prompt, sub: b.en, answer: b.answer, sentence: [b.de, b.en], speakText: b.de, xp: 14 };
+      return { ...base, kind: "type", cloze: true, gap: true, ...lab("q.fill"), prompt: b.prompt, sub: b.en, answer: b.answer, sentence: [b.de, b.en], speakText: b.de, xp: 14 };
     }
     case "sentence_listen": {
       const c = sentenceChoice(word, pool);
       if (!c) return wordQuestion(word, "mc_de", pool, opts);
-      return { ...base, kind: "mc", listen: true, label: "Listen and choose the translation", prompt: "", options: c.options, answer: c.answer, sentence: [c.de, c.en], speakText: c.de, xp: 12 };
+      return { ...base, kind: "mc", listen: true, ...lab("q.listenChoose"), prompt: "", options: c.options, answer: c.answer, sentence: [c.de, c.en], speakText: c.de, xp: 12 };
     }
     case "sentence_order": {
       const ok = (word.sentences || []).filter((s) => s[0].replace(/[,.?!]/g, "").split(/\s+/).length >= 3);
       if (!ok.length) return wordQuestion(word, "type", pool, opts);
       const [de, en] = pick(ok);
-      return { ...base, kind: "order", label: "Build the German sentence", prompt: en, answer: de, alt: [], tiles: shuffle(de.replace(/[,.?!]/g, "").split(/\s+/)), sentence: [de, en], speakText: de, xp: 14 };
+      return { ...base, kind: "order", ...lab("q.buildDe"), prompt: en, answer: de, alt: [], tiles: shuffle(de.replace(/[,.?!]/g, "").split(/\s+/)), sentence: [de, en], speakText: de, xp: 14 };
     }
     case "speak_read": {
       const mine = (word.sentences || []).filter((s) => s && s[0] && s[1]);
       if (!mine.length) return wordQuestion(word, "type", pool, opts);
       const [de, en] = pick(mine);
-      return { ...base, kind: "speak", variant: "read", label: "Read aloud", prompt: de, sub: en, answer: de, sentence: [de, en], speakText: de, xp: 14 };
+      return { ...base, kind: "speak", variant: "read", ...lab("q.readAloud"), prompt: de, sub: en, answer: de, sentence: [de, en], speakText: de, xp: 14 };
     }
     case "speak_say": {
       const isNoun = word.type === "noun" && word.art && !word.plOnly;
-      return { ...base, kind: "speak", variant: "say", label: "Say it in German", prompt: word.en, answer: displayDe(word), article: isNoun ? word.art : null, wordDe: isNoun ? word.de : null, xp: 14 };
+      return { ...base, kind: "speak", variant: "say", ...lab("q.sayDe"), prompt: word.en, answer: displayDe(word), article: isNoun ? word.art : null, wordDe: isNoun ? word.de : null, xp: 14 };
     }
     case "intro":
       return { ...base, kind: "intro" };
     case "mc_en":
-      return { ...base, kind: "mc", label: "What does this mean?", prompt: displayDe(word), speakPrompt: true, ...choice(word.en, distractors(word, pool, "en")), xp: 8 };
+      return { ...base, kind: "mc", ...lab("q.mean"), prompt: displayDe(word), speakPrompt: true, ...choice(word.en, distractors(word, pool, "en")), xp: 8 };
     case "mc_de":
-      return { ...base, kind: "mc", label: "Choose the German word", prompt: word.en, ...choice(displayDe(word), distractors(word, pool, "de")), deOptions: true, xp: 8 };
+      return { ...base, kind: "mc", ...lab("q.chooseDe"), prompt: word.en, ...choice(displayDe(word), distractors(word, pool, "de")), deOptions: true, xp: 8 };
     case "article":
-      return { ...base, kind: "article", label: "Which article?", prompt: word.de, sub: word.en, answer: word.art, xp: 8 };
+      return { ...base, kind: "article", ...lab("q.article"), prompt: word.de, sub: word.en, answer: word.art, xp: 8 };
     case "plural":
-      return { ...base, kind: "type", label: "Type the plural", prompt: `${word.art} ${word.de}`, sub: word.en, answer: word.pl, prefix: "die", xp: 12 };
+      return { ...base, kind: "type", ...lab("q.plural"), prompt: `${word.art} ${word.de}`, sub: word.en, answer: word.pl, prefix: "die", xp: 12 };
     case "listen":
-      return { ...base, kind: "type", label: "Type what you hear", listen: true, prompt: "", answer: word.de, needArticle: word.type === "noun" && !word.plOnly ? word.art : null, xp: 12 };
+      return { ...base, kind: "type", ...lab("q.hear"), listen: true, prompt: "", answer: word.de, needArticle: word.type === "noun" && !word.plOnly ? word.art : null, xp: 12 };
     case "type":
     default:
       return {
         ...base,
         kind: "type",
-        label: "Translate into German",
+        ...lab("q.translate"),
         prompt: word.en,
-        sub: word.type === "verb" ? "verb · infinitive" : word.type === "noun" ? "noun · pick the article" : null,
+        sub: word.type === "verb" ? t("q.subVerb") : word.type === "noun" ? t("q.subNoun") : null,
         answer: word.de,
         needArticle: word.type === "noun" && !word.plOnly ? word.art : null,
         needPlural: opts.strict && word.type === "noun" && word.pl ? word.pl : null,
@@ -217,10 +220,10 @@ export function grammarSession(lesson) {
     if (ex.t === "c") {
       const correct = ex.o[ex.a];
       const options = shuffle(ex.o);
-      return { kind: "mc", label: "Choose the right answer", prompt: ex.q, options, answer: options.indexOf(correct), explain: ex.x, gap: true, xp: 10 };
+      return { kind: "mc", ...lab("q.chooseRight"), prompt: ex.q, options, answer: options.indexOf(correct), explain: ex.x, gap: true, xp: 10 };
     }
-    if (ex.t === "g") return { kind: "type", label: "Fill the gap", prompt: ex.q, answer: ex.a, explain: ex.x, gap: true, caseSensitive: true, xp: 12 };
-    return { kind: "order", label: "Build the sentence", prompt: ex.q, answer: ex.a, alt: ex.alt || [], tiles: shuffle(ex.a.replace(/[,.?!]/g, "").split(" ")), explain: ex.x, xp: 12 };
+    if (ex.t === "g") return { kind: "type", ...lab("q.fill"), prompt: ex.q, answer: ex.a, explain: ex.x, gap: true, caseSensitive: true, xp: 12 };
+    return { kind: "order", ...lab("q.build"), prompt: ex.q, answer: ex.a, alt: ex.alt || [], tiles: shuffle(ex.a.replace(/[,.?!]/g, "").split(" ")), explain: ex.x, xp: 12 };
   });
 }
 

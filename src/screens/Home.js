@@ -8,6 +8,7 @@ import { STORIES } from "../data/stories";
 import { learnSession, practiceSession } from "../lib/questions";
 import { displayDe } from "../lib/words";
 import { play } from "../lib/fx";
+import { T, useT, t as tr } from "../lib/i18n";
 
 export function unitProgress(unit, words, progress, grammar, stories = {}) {
   const uw = words.filter((w) => w.unit === unit.id);
@@ -28,10 +29,10 @@ export function pickNextUnit(progressByUnit, startLevel = "A1") {
 
 /** The next step in a unit: label + what to launch. Shared by Home, Practice and Onboarding. */
 export function nextStep(unit, np, s, words, { startSession, openLesson, openStory }) {
-  if (np.learned < np.total) return { label: "New words", run: () => startSession({ title: `${unit.de} · New words`, questions: learnSession(np.words, s.words, words) }) };
-  if (!np.gDone) return { label: "Grammar", run: () => openLesson(unit.grammar) };
-  if (np.hasStory && !np.sDone) return { label: "Dialog", run: () => openStory(unit.id) };
-  return { label: "Practice", run: () => startSession({ title: `${unit.de} · Practice`, questions: practiceSession(np.words, s.words, words) }) };
+  if (np.learned < np.total) return { label: tr("step.new"), run: () => startSession({ title: tr("title.newWords", { unit: unit.de }), questions: learnSession(np.words, s.words, words) }) };
+  if (!np.gDone) return { label: tr("step.grammar"), run: () => openLesson(unit.grammar) };
+  if (np.hasStory && !np.sDone) return { label: tr("step.dialog"), run: () => openStory(unit.id) };
+  return { label: tr("step.practice"), run: () => startSession({ title: tr("title.practice", { unit: unit.de }), questions: practiceSession(np.words, s.words, words) }) };
 }
 
 export function useCurrentUnit() {
@@ -121,6 +122,7 @@ function Skyline({ city }) {
 
 export default function Home() {
   const s = useStore();
+  const t = useT();
   const app = useApp();
   const { words, startSession } = app;
   const [openUnit, setOpenUnit] = useState(null);
@@ -158,11 +160,11 @@ export default function Home() {
         </div>
         <div className="hm-cont-actions">
           <Button size="lg" onClick={step.run}>
-            {isFresh ? "Start learning" : "Continue"} <Icon name="chevron" size={18} />
+            <T k={isFresh ? "home.startLearning" : "home.continue"} /> <Icon name="chevron" size={18} />
           </Button>
           {dueUnique.length > 0 && (
-            <button className="hm-due" onClick={() => startSession({ title: "Daily review", mode: "review", questions: practiceSession(dueUnique, s.words, words, { count: 15 }) })}>
-              🔁 {dueUnique.length} due
+            <button className="hm-due" onClick={() => startSession({ title: t("title.dailyReview"), mode: "review", questions: practiceSession(dueUnique, s.words, words, { count: 15 }) })}>
+              🔁 <T k="home.due" vars={{ n: dueUnique.length }} />
             </button>
           )}
         </div>
@@ -171,9 +173,9 @@ export default function Home() {
       <section className={`hm-quests ${questsOpen ? "open" : ""}`}>
         <button className="hm-quests-bar" onClick={() => setQuestsOpen((o) => !o)} aria-expanded={questsOpen}>
           <span>
-            ⚡ {questsDone}/{quests.length} quests · +15 XP each
+            ⚡ <T k="home.quests" vars={{ done: questsDone, total: quests.length }} />
           </span>
-          {claimable > 0 && <span className="hm-claim-dot">{claimable} to claim</span>}
+          {claimable > 0 && <span className="hm-claim-dot"><T k="home.toClaim" vars={{ n: claimable }} /></span>}
           <span className="hm-chev" aria-hidden>
             ▾
           </span>
@@ -184,7 +186,7 @@ export default function Home() {
               <div key={q.id} className={`quest ${q.done ? "done" : ""}`}>
                 <span className="quest-icon">{q.icon}</span>
                 <div className="quest-body">
-                  <div className="quest-text">{q.text}</div>
+                  <div className="quest-text"><T k={`quest.${q.id}`} vars={{ n: q.goal }} /></div>
                   <Bar value={q.value / q.goal} color={q.done ? "var(--ok)" : "var(--gold)"} thin />
                 </div>
                 {q.claimed ? (
@@ -197,7 +199,7 @@ export default function Home() {
                       claimQuest(q.id);
                     }}
                   >
-                    Claim
+                    <T k="home.claim" />
                   </button>
                 ) : (
                   <span className="muted small">
@@ -221,7 +223,7 @@ export default function Home() {
                 <h2>{city}</h2>
                 <p className="muted small">{lv.name}</p>
                 <span className="hm-level-count">
-                  {done}/{units.length} stations
+                  <T k="home.stations" vars={{ done, total: units.length }} />
                 </span>
               </div>
               <Skyline city={city} />
@@ -243,11 +245,12 @@ export default function Home() {
                       <b>{u.de}</b>
                       <span className="muted small">{u.en}</span>
                       <span className="unit-meta">
-                        {p.learned}/{p.total} words{p.gDone ? " · 📐✓" : ""}
-                        {p.sDone ? " · 🎭✓" : ""} {u.quiz ? <span className="chip tiny">class</span> : null}
+                        <T k="home.unitWords" vars={{ learned: p.learned, total: p.total }} />
+                        {p.gDone ? " · 📐✓" : ""}
+                        {p.sDone ? " · 🎭✓" : ""} {u.quiz ? <span className="chip tiny"><T k="home.classChip" /></span> : null}
                       </span>
                     </span>
-                    {current && <span className="now-tag">Up next</span>}
+                    {current && <span className="now-tag"><T k="home.upNext" /></span>}
                   </button>
                 );
               })}
@@ -279,6 +282,7 @@ export default function Home() {
 
 function UnitSheet({ unit, onClose, progress }) {
   const s = useStore();
+  const t = useT();
   const { words, startSession, openLesson, openStory } = useApp();
   if (!unit) return null;
   const g = grammarById[unit.grammar];
@@ -292,36 +296,36 @@ function UnitSheet({ unit, onClose, progress }) {
     <Sheet open title={`${unit.icon} ${unit.de}`} onClose={onClose}>
       <p className="muted">
         {unit.en} · {unit.level}
-        {unit.quiz ? ` · from your class (Quiz ${unit.quiz})` : ""}
+        {unit.quiz ? ` · ${t("unit.fromClass", { n: unit.quiz })}` : ""}
       </p>
       <div className="unit-stats">
         <div>
           <b>{progress.learned}</b>
-          <span>learned</span>
+          <span><T k="unit.learned" /></span>
         </div>
         <div>
           <b>{progress.mastered}</b>
-          <span>mastered</span>
+          <span><T k="unit.mastered" /></span>
         </div>
         <div>
           <b>{progress.total}</b>
-          <span>words</span>
+          <span><T k="unit.words" /></span>
         </div>
       </div>
       <div className="sheet-actions">
-        <button className="action-row" onClick={() => go({ title: `${unit.de} · New words`, questions: learnSession(progress.words, s.words, words) })} disabled={left === 0}>
+        <button className="action-row" onClick={() => go({ title: t("title.newWords", { unit: unit.de }), questions: learnSession(progress.words, s.words, words) })} disabled={left === 0}>
           <span className="action-icon">🌱</span>
           <span>
-            <b>Learn new words</b>
-            <small>{left ? `${left} words left` : "All words introduced"}</small>
+            <b><T k="unit.learnNew" /></b>
+            <small><T k={left ? "unit.wordsLeft" : "unit.allIntroduced"} vars={{ n: left }} /></small>
           </span>
           <Icon name="chevron" />
         </button>
-        <button className="action-row" onClick={() => go({ title: `${unit.de} · Practice`, questions: practiceSession(progress.words.filter((w) => s.words[w.key]), s.words, words) })} disabled={progress.learned === 0}>
+        <button className="action-row" onClick={() => go({ title: t("title.practice", { unit: unit.de }), questions: practiceSession(progress.words.filter((w) => s.words[w.key]), s.words, words) })} disabled={progress.learned === 0}>
           <span className="action-icon">🎯</span>
           <span>
-            <b>Practise</b>
-            <small>Mixed questions on words you know</small>
+            <b><T k="unit.practise" /></b>
+            <small><T k="unit.practiseSub" /></small>
           </span>
           <Icon name="chevron" />
         </button>
@@ -335,8 +339,8 @@ function UnitSheet({ unit, onClose, progress }) {
           >
             <span className="action-icon">{g.icon}</span>
             <span>
-              <b>Grammar: {g.title}</b>
-              <small>{progress.gDone ? `Completed · best ${Math.round((s.grammar[g.id]?.best || 0) * 100)}%` : g.en}</small>
+              <b><T k="unit.grammar" vars={{ title: g.title }} /></b>
+              <small>{progress.gDone ? <T k="unit.completedBest" vars={{ pct: Math.round((s.grammar[g.id]?.best || 0) * 100) }} /> : g.en}</small>
             </span>
             {progress.gDone ? <span className="done-tag inline">✓</span> : <Icon name="chevron" />}
           </button>
@@ -351,23 +355,23 @@ function UnitSheet({ unit, onClose, progress }) {
           >
             <span className="action-icon">🎭</span>
             <span>
-              <b>Dialog: {story.title}</b>
-              <small>{progress.sDone ? `Completed · best ${s.stories[unit.id]?.best || 0}/${story.questions.length}` : "Read & listen, then answer questions"}</small>
+              <b><T k="unit.dialog" vars={{ title: story.title }} /></b>
+              <small>{progress.sDone ? <T k="unit.dialogBest" vars={{ a: s.stories[unit.id]?.best || 0, b: story.questions.length }} /> : <T k="unit.dialogSub" />}</small>
             </span>
             {progress.sDone ? <span className="done-tag inline">✓</span> : <Icon name="chevron" />}
           </button>
         )}
-        <button className="action-row" onClick={() => go({ title: `${unit.de} · Exam mode`, questions: practiceSession(progress.words, s.words, words, { count: 15, strict: true }) })}>
+        <button className="action-row" onClick={() => go({ title: t("title.exam", { unit: unit.de }), questions: practiceSession(progress.words, s.words, words, { count: 15, strict: true }) })}>
           <span className="action-icon">📝</span>
           <span>
-            <b>Exam mode</b>
-            <small>Type everything — articles {unit.quiz ? "and plurals" : "included"}</small>
+            <b><T k="common.examMode" /></b>
+            <small><T k={unit.quiz ? "unit.examSubQuiz" : "unit.examSub"} /></small>
           </span>
           <Icon name="chevron" />
         </button>
       </div>
       <details className="word-preview">
-        <summary>Word list ({progress.total})</summary>
+        <summary><T k="unit.wordList" vars={{ n: progress.total }} /></summary>
         <ul>
           {progress.words.map((w) => (
             <li key={w.key + w.en}>

@@ -25,7 +25,7 @@ const initial = () => ({
   achievements: {},
   custom: [],
   stats: { sessions: 0, perfect: 0, maxCombo: 0, answered: 0, correct: 0 },
-  settings: { sound: true, autoSpeak: true, theme: "system", rate: 0.9, strictPlural: false, speaking: true },
+  settings: { sound: true, autoSpeak: true, theme: "system", rate: 0.9, strictPlural: false, speaking: true, uiLang: "auto" },
 });
 
 function load() {

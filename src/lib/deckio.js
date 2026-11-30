@@ -1,4 +1,5 @@
 // Deck import/export: parse pasted vocabulary lists and share decks by link.
+import { t } from "./i18n";
 
 export const DEFAULT_DECK = "My words";
 export const deckOf = (w) => (w && w.deck) || DEFAULT_DECK;
@@ -81,8 +82,8 @@ function parseWord(line) {
     head = am[2].trim();
   }
   if (plOnly && !art) art = "die";
-  if (!head) return { error: "Missing German word" };
-  if (!en) return { error: "Missing English translation" };
+  if (!head) return { error: t("decks.errNoGerman") };
+  if (!en) return { error: t("decks.errNoEnglish") };
 
   const w = { de: head, en, art: art || null, pl: null, plOnly: false, type: "other" };
   if (art) {

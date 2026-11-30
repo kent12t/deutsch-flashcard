@@ -7,6 +7,7 @@ import { listenOnce, gradeSpeech, snoozeSpeaking, disableSpeakingForSession } fr
 import { wordQuestion } from "../lib/questions";
 import { displayDe, TYPE_LABEL } from "../lib/words";
 import { genderHint } from "../lib/gender";
+import { T, useT } from "../lib/i18n";
 
 const ARTICLES = ["der", "die", "das"];
 
@@ -132,9 +133,9 @@ export default function Session({ title, questions, onExit, mode = "words", gram
         <SessionTop onExit={onExit} progress={0} combo={0} title={title} />
         <div className="session-empty">
           <div className="big-emoji">🎉</div>
-          <h2>Nothing to do here</h2>
-          <p className="muted">You&rsquo;re all caught up. Try another mode!</p>
-          <Button onClick={onExit}>Back</Button>
+          <h2><T k="session.emptyTitle" /></h2>
+          <p className="muted"><T k="session.emptyText" /></p>
+          <Button onClick={onExit}><T k="common.back" /></Button>
         </div>
       </div>
     );
@@ -146,11 +147,11 @@ export default function Session({ title, questions, onExit, mode = "words", gram
       <SessionTop onExit={onExit} progress={progress} combo={combo} title={title} />
       {burst && (
         <div className="combo-burst" key={burst.id} role="status">
-          <span>×{burst.n}</span> Combo!
+          <span>×{burst.n}</span> <T k="session.comboBurst" />
         </div>
       )}
       <div className={`session-body ${phase === "feedback" ? "has-fb" : ""}`} key={idx}>
-        {q.retry && <div className="retry-tag">↺ Let&rsquo;s try that one again</div>}
+        {q.retry && <div className="retry-tag">↺ <T k="session.retry" /></div>}
         {q.kind === "intro" && <Intro q={q} onNext={next} autoSpeak={autoSpeak} />}
         {q.kind === "mc" && <Choice q={q} onAnswer={grade} phase={phase} autoSpeak={autoSpeak} />}
         {q.kind === "article" && <ArticleQ q={q} onAnswer={grade} phase={phase} />}
@@ -166,17 +167,17 @@ export default function Session({ title, questions, onExit, mode = "words", gram
 
 function KeyHints({ kind, n }) {
   const keys =
-    kind === "mc" ? [[`1–${n || 4}`, "choose"]] :
-    kind === "article" ? [["D E S", "or"], ["1 2 3", "choose"]] :
-    kind === "type" ? [["Enter", "check"]] :
-    kind === "order" ? [["Enter", "check"], ["⌫", "undo"]] :
-    kind === "intro" ? [["Enter", "got it"]] : [];
+    kind === "mc" ? [[`1–${n || 4}`, "session.keyChoose"]] :
+    kind === "article" ? [["D E S", "session.keyOr"], ["1 2 3", "session.keyChoose"]] :
+    kind === "type" ? [["Enter", "session.keyCheck"]] :
+    kind === "order" ? [["Enter", "session.keyCheck"], ["⌫", "session.keyUndo"]] :
+    kind === "intro" ? [["Enter", "session.keyGotIt"]] : [];
   if (!keys.length) return null;
   return (
     <div className="key-hints" aria-hidden="true">
       {keys.map(([k, l]) => (
         <span key={k}>
-          <kbd>{k}</kbd> {l}
+          <kbd>{k}</kbd> <T k={l} />
         </span>
       ))}
     </div>
@@ -184,15 +185,16 @@ function KeyHints({ kind, n }) {
 }
 
 function SessionTop({ onExit, progress, combo, title }) {
+  const t = useT();
   return (
     <div className="session-top">
-      <button className="icon-btn" onClick={onExit} aria-label="Quit session">
+      <button className="icon-btn" onClick={onExit} aria-label={t("session.quit")}>
         <Icon name="x" />
       </button>
       <div className="session-progress" title={title}>
         <Bar value={progress} color="var(--ok)" />
       </div>
-      <div className={`combo ${combo >= 3 ? "on" : ""} ${combo >= 10 ? "hot" : ""}`} aria-label={`Combo ${combo}`}>
+      <div className={`combo ${combo >= 3 ? "on" : ""} ${combo >= 10 ? "hot" : ""}`} aria-label={t("session.combo", { n: combo })}>
         🔥<b>{combo}</b>
       </div>
     </div>
@@ -203,8 +205,8 @@ function WordHead({ word }) {
   return (
     <div className="word-meta">
       <span className={`chip chip-${word.type}`}>{TYPE_LABEL[word.type]}{word.vt === "2" ? " · Vokalwechsel" : word.vt === "3" ? " · unregelmäßig" : ""}</span>
-      {word.src === "class" && <span className="chip">Quiz {word.quiz}</span>}
-      {word.src === "custom" && <span className="chip">★ Mine</span>}
+      {word.src === "class" && <span className="chip"><T k="common.quiz" vars={{ n: word.quiz }} /></span>}
+      {word.src === "custom" && <span className="chip"><T k="session.mine" /></span>}
     </div>
   );
 }
@@ -221,21 +223,21 @@ function Intro({ q, onNext, autoSpeak }) {
   });
   return (
     <div className="q">
-      <div className="q-label new-label">✨ New word</div>
+      <div className="q-label new-label"><T k="session.newWord" /></div>
       <div className={`intro-card ${w.art ? "g-" + w.art : ""}`}>
         <WordHead word={w} />
         <div className="intro-de">
           <ArticleTag art={w.art} /> {w.de}
           <Speaker text={displayDe(w)} size={24} />
         </div>
-        {w.pl && w.pl !== w.de && <div className="intro-pl">Plural: die {w.pl}</div>}
-        {w.pl && w.pl === w.de && <div className="intro-pl">Plural: die {w.pl} (no change)</div>}
+        {w.pl && w.pl !== w.de && <div className="intro-pl"><T k="session.pluralLine" vars={{ pl: w.pl }} /></div>}
+        {w.pl && w.pl === w.de && <div className="intro-pl"><T k="session.pluralSame" vars={{ pl: w.pl }} /></div>}
         <div className="intro-en">{w.en}</div>
         <ExampleSentence sentence={w.sentences?.[0]} />
         {w.art && <GenderHint word={w} />}
       </div>
       <div className="q-actions">
-        <Button size="lg" block onClick={onNext}>Got it</Button>
+        <Button size="lg" block onClick={onNext}><T k="session.gotIt" /></Button>
       </div>
     </div>
   );
@@ -261,6 +263,7 @@ function ExampleSentence({ sentence }) {
 }
 
 function Choice({ q, onAnswer, phase, autoSpeak }) {
+  const t = useT();
   const [picked, setPicked] = useState(null);
   useEffect(() => {
     if (q.speakPrompt && autoSpeak) speak(q.prompt);
@@ -281,14 +284,14 @@ function Choice({ q, onAnswer, phase, autoSpeak }) {
   }
   return (
     <div className={`q ${q.speakPrompt && q.word?.art ? `q-edge g-${q.word.art}` : ""}`}>
-      <div className="q-label">{q.label}</div>
+      <div className="q-label">{q.lk ? <T k={q.lk} /> : q.label}</div>
       {q.word && !q.listen && <WordHead word={q.word} />}
       {q.listen ? (
         <div className="listen-row">
-          <button type="button" className="listen-btn" onClick={() => speak(q.speakText)} aria-label="Play again">
+          <button type="button" className="listen-btn" onClick={() => speak(q.speakText)} aria-label={t("session.playAgain")}>
             <Icon name="volume" size={40} />
           </button>
-          <button type="button" className="listen-btn slow" onClick={() => speak(q.speakText, 0.55)} aria-label="Play slowly">
+          <button type="button" className="listen-btn slow" onClick={() => speak(q.speakText, 0.55)} aria-label={t("session.playSlow")}>
             🐢
           </button>
         </div>
@@ -354,7 +357,7 @@ function ArticleQ({ q, onAnswer, phase }) {
   }
   return (
     <div className="q">
-      <div className="q-label">{q.label}</div>
+      <div className="q-label">{q.lk ? <T k={q.lk} /> : q.label}</div>
       <div className="q-prompt">
         <span className="gap gap-art">{phase === "feedback" ? q.answer : "?"}</span> {q.prompt}
       </div>
@@ -372,6 +375,7 @@ function ArticleQ({ q, onAnswer, phase }) {
 }
 
 function TypeQ({ q, onAnswer, phase }) {
+  const t = useT();
   const [text, setText] = useState("");
   const [plural, setPlural] = useState("");
   const [art, setArt] = useState(null);
@@ -394,19 +398,19 @@ function TypeQ({ q, onAnswer, phase }) {
       chosenArt = m[1].toLowerCase();
       input = m[2];
     }
-    const res = check(input, q.answer, { caseNote: q.word?.type === "noun" ? "German nouns are always capitalised" : undefined });
+    const res = check(input, q.answer, { caseNote: q.word?.type === "noun" ? t("session.nounCaps") : undefined });
     let ok = res.ok;
     const notes = [];
     if (res.note) notes.push(res.note);
     if (q.needArticle && chosenArt !== q.needArticle) {
       ok = false;
-      notes.unshift(chosenArt ? `Wrong article — it's **${q.needArticle}** ${q.answer}` : `Don't forget the article: **${q.needArticle}**`);
+      notes.unshift(chosenArt ? t("session.wrongArticle", { art: q.needArticle, answer: q.answer }) : t("session.noArticle", { art: q.needArticle }));
     }
     if (q.needPlural) {
       const pr = check(plural.replace(/^die\s+/i, ""), q.needPlural, { typos: false });
       if (!pr.ok) {
         ok = false;
-        notes.push(`Plural: **die ${q.needPlural}**`);
+        notes.push(t("session.pluralNote", { pl: q.needPlural }));
       }
     }
     onAnswer(ok, { given: (chosenArt ? chosenArt + " " : "") + input, note: notes.join(" · "), typo: res.typo });
@@ -414,14 +418,14 @@ function TypeQ({ q, onAnswer, phase }) {
 
   return (
     <form className="q" onSubmit={submit}>
-      <div className="q-label">{q.label}</div>
+      <div className="q-label">{q.lk ? <T k={q.lk} /> : q.label}</div>
       {q.word && !q.listen && <WordHead word={q.word} />}
       {q.listen ? (
         <div className="listen-row">
-          <button type="button" className="listen-btn" onClick={() => speak(q.speakText)} aria-label="Play again">
+          <button type="button" className="listen-btn" onClick={() => speak(q.speakText)} aria-label={t("session.playAgain")}>
             <Icon name="volume" size={40} />
           </button>
-          <button type="button" className="listen-btn slow" onClick={() => speak(q.speakText, 0.55)} aria-label="Play slowly">
+          <button type="button" className="listen-btn slow" onClick={() => speak(q.speakText, 0.55)} aria-label={t("session.playSlow")}>
             🐢
           </button>
         </div>
@@ -449,7 +453,7 @@ function TypeQ({ q, onAnswer, phase }) {
         value={text}
         onChange={(e) => setText(e.target.value)}
         onFocus={() => setFocusPl(false)}
-        placeholder={q.listen ? "What did you hear?" : q.gap ? "Type the missing part" : "Auf Deutsch…"}
+        placeholder={q.listen ? t("session.placeHear") : q.gap ? t("session.placeGap") : t("session.placeDe")}
         autoComplete="off"
         autoCorrect="off"
         autoCapitalize="off"
@@ -464,7 +468,7 @@ function TypeQ({ q, onAnswer, phase }) {
           value={plural}
           onFocus={() => setFocusPl(true)}
           onChange={(e) => setPlural(e.target.value)}
-          placeholder="Plural (die …)"
+          placeholder={t("session.placePlural")}
           autoComplete="off"
           autoCapitalize="off"
           spellCheck="false"
@@ -476,10 +480,10 @@ function TypeQ({ q, onAnswer, phase }) {
       {phase === "answer" && (
         <div className="q-actions">
           <Button type="button" variant="ghost" onClick={() => onAnswer(false, { given: "", skipped: true })}>
-            I don&rsquo;t know
+            <T k="session.dontKnow" />
           </Button>
           <Button type="submit" size="lg" disabled={!text.trim()}>
-            Check
+            <T k="common.check" />
           </Button>
         </div>
       )}
@@ -488,15 +492,16 @@ function TypeQ({ q, onAnswer, phase }) {
 }
 
 const SPEAK_ERRORS = {
-  "no-speech": "We didn't hear anything. Tap the mic and try again.",
-  "no-mic": "No microphone found.",
-  network: "Speech recognition needs a connection right now.",
-  timeout: "That took too long. Tap the mic and try again.",
-  aborted: "Listening was interrupted. Try again.",
-  error: "Something went wrong with the microphone. Try again.",
+  "no-speech": "session.errNoSpeech",
+  "no-mic": "session.errNoMic",
+  network: "session.errNetwork",
+  timeout: "session.errTimeout",
+  aborted: "session.errAborted",
+  error: "session.errGeneric",
 };
 
 function SpeakQ({ q, onAnswer, onSkip, phase }) {
+  const t = useT();
   const [state, setStateUi] = useState("idle"); // idle | listening | processing
   const [heard, setHeard] = useState(null);
   const [tries, setTries] = useState(0);
@@ -533,7 +538,7 @@ function SpeakQ({ q, onAnswer, onSkip, phase }) {
       setStateUi("idle");
       if (e.code === "denied") {
         disableSpeakingForSession();
-        toast("🎙️", "Microphone access was blocked, so speaking exercises are off for now. You can allow it in your browser settings.");
+        toast("🎙️", t("session.micBlocked"));
         onSkip();
         return;
       }
@@ -546,10 +551,10 @@ function SpeakQ({ q, onAnswer, onSkip, phase }) {
     onSkip();
   }
 
-  const label = state === "listening" ? "Listening…" : state === "processing" ? "Checking…" : miss ? "Tap to try again" : "Tap to speak";
+  const label = t(state === "listening" ? "session.listening" : state === "processing" ? "session.checking" : miss ? "session.tapRetry" : "session.tapSpeak");
   return (
     <div className="q">
-      <div className="q-label">{q.label}</div>
+      <div className="q-label">{q.lk ? <T k={q.lk} /> : q.label}</div>
       {q.word && q.variant === "say" && <WordHead word={q.word} />}
       <div className={`q-prompt ${q.variant === "read" ? "q-sentence" : ""}`}>
         {q.variant === "read" ? <>“{q.prompt}”</> : q.prompt}
@@ -564,29 +569,29 @@ function SpeakQ({ q, onAnswer, onSkip, phase }) {
       </div>
       {heard && phase === "answer" && (
         <div className="heard">
-          We heard: <b>{heard}</b>
+          <T k="session.heard" /> <b>{heard}</b>
         </div>
       )}
-      {error && <div className="heard heard-err">{error}</div>}
+      {error && <div className="heard heard-err"><T k={error} /></div>}
       {phase === "answer" && miss && (
         <div className="q-actions">
           <Button type="button" variant="ghost" onClick={() => onAnswer(true, { given: heard, soft: true })}>
-            I said it right
+            <T k="session.saidRight" />
           </Button>
           {tries < 2 ? (
             <Button type="button" onClick={listen}>
-              Try again
+              <T k="common.tryAgain" />
             </Button>
           ) : (
             <Button type="button" onClick={() => onAnswer(false, { given: heard })}>
-              Show answer
+              <T k="session.showAnswer" />
             </Button>
           )}
         </div>
       )}
       {phase === "answer" && state === "idle" && (
         <button type="button" className="link-btn" onClick={cantSpeak}>
-          Can&rsquo;t speak now
+          <T k="session.cantSpeak" />
         </button>
       )}
     </div>
@@ -613,7 +618,7 @@ function OrderQ({ q, onAnswer, phase }) {
   });
   return (
     <div className="q">
-      <div className="q-label">{q.label}</div>
+      <div className="q-label">{q.lk ? <T k={q.lk} /> : q.label}</div>
       <div className="q-prompt q-sentence">“{q.prompt}”</div>
       <div className="order-line">
         {chosen.map((i) => (
@@ -621,7 +626,7 @@ function OrderQ({ q, onAnswer, phase }) {
             {tiles[i].t}
           </button>
         ))}
-        {!chosen.length && <span className="muted order-hint">Tap the words in order</span>}
+        {!chosen.length && <span className="muted order-hint"><T k="session.orderHint" /></span>}
       </div>
       <div className="order-bank">
         {bank.map((x) => (
@@ -633,10 +638,10 @@ function OrderQ({ q, onAnswer, phase }) {
       {phase === "answer" && (
         <div className="q-actions">
           <Button variant="ghost" onClick={() => setChosen([])} disabled={!chosen.length}>
-            Clear
+            <T k="common.clear" />
           </Button>
           <Button size="lg" onClick={submit} disabled={chosen.length !== tiles.length}>
-            Check
+            <T k="common.check" />
           </Button>
         </div>
       )}
@@ -653,10 +658,10 @@ function correctText(q) {
   return String(q.answer).split("|")[0];
 }
 
-const PRAISE = ["Richtig!", "Super!", "Genau!", "Klasse!", "Sehr gut!", "Toll!", "Perfekt!", "Wunderbar!"];
+const PRAISE_COUNT = 8;
 
 function Feedback({ q, result, onNext }) {
-  const praise = useMemo(() => PRAISE[(Math.random() * PRAISE.length) | 0], []);
+  const praise = useMemo(() => `fb.praise${(Math.random() * PRAISE_COUNT) | 0}`, []);
   const w = q.word;
   const hint = w && (q.kind === "article" || q.needArticle || q.cloze) ? genderHint(w) : null;
   const example = q.sentence || w?.sentences?.[0];
@@ -664,12 +669,12 @@ function Feedback({ q, result, onNext }) {
     <div className={`feedback ${result.ok ? "fb-ok" : "fb-bad"}`} role="status">
       <div className="fb-inner">
         <div className="fb-head">
-          <span className="fb-title">{result.ok ? praise : result.skipped ? "Here's the answer" : "Nicht ganz…"}</span>
-          {result.gained > 0 && <span className="fb-xp">+{result.gained} XP</span>}
+          <span className="fb-title"><T k={result.ok ? praise : result.skipped ? "fb.skipped" : "fb.wrong"} /></span>
+          {result.gained > 0 && <span className="fb-xp"><T k="fb.xp" vars={{ n: result.gained }} /></span>}
         </div>
         {(!result.ok || q.kind === "mc" || q.word) && (
           <div className="fb-answer">
-            {!result.ok && <span className="fb-label">Correct answer:</span>}
+            {!result.ok && <span className="fb-label"><T k="fb.correctAnswer" /></span>}
             <span className="fb-correct">
               {correctText(q)}
               {w && (!q.sentence || q.kind === "order") && <Speaker text={q.speakText} size={18} />}
@@ -690,7 +695,7 @@ function Feedback({ q, result, onNext }) {
           </div>
         )}
         <Button variant={result.ok ? "ok" : "bad"} size="lg" block onClick={onNext}>
-          Weiter
+          <T k="fb.next" />
         </Button>
       </div>
     </div>
@@ -701,12 +706,12 @@ function Summary({ run, title, onExit, mode }) {
   const pct = run.answered ? Math.round((run.correct / run.answered) * 100) : 100;
   const secs = Math.round((Date.now() - run.start) / 1000);
   const s = getState();
-  const headline = pct === 100 ? "Fehlerfrei! 💎" : pct >= 80 ? "Ausgezeichnet!" : pct >= 60 ? "Gut gemacht!" : "Weiter üben!";
+  const headline = pct === 100 ? "summary.flawless" : pct >= 80 ? "summary.excellent" : pct >= 60 ? "summary.good" : "summary.more";
   return (
     <div className="session summary">
       <div className="summary-body">
         <div className="big-emoji pop">{pct >= 80 ? "🏆" : pct >= 60 ? "💪" : "🌱"}</div>
-        <h2>{headline}</h2>
+        <h2><T k={headline} /></h2>
         <p className="muted">{title}</p>
         <div className="summary-stats">
           <div className="stat-tile gold">
@@ -714,38 +719,39 @@ function Summary({ run, title, onExit, mode }) {
             <b>+{run.xp}</b>
           </div>
           <div className={`stat-tile ${pct >= 80 ? "green" : pct >= 60 ? "blue" : "red"}`}>
-            <span>Accuracy</span>
+            <span><T k="summary.accuracy" /></span>
             <b>{pct}%</b>
           </div>
           <div className="stat-tile orange">
-            <span>Best combo</span>
+            <span><T k="summary.bestCombo" /></span>
             <b>{run.maxCombo}</b>
           </div>
           <div className="stat-tile">
-            <span>Time</span>
+            <span><T k="summary.time" /></span>
             <b>{Math.floor(secs / 60)}:{String(secs % 60).padStart(2, "0")}</b>
           </div>
         </div>
-        {mode === "grammar" && pct < 70 && <p className="muted">Score 70% or more to complete the lesson.</p>}
+        {mode === "grammar" && pct < 70 && <p className="muted"><T k="summary.need70" /></p>}
+        {mode === "grammar" && pct >= 70 && <p className="muted"><T k="summary.lessonDone" /></p>}
         {run.mistakes.length > 0 && (
           <div className="mistakes">
-            <h3>Review these</h3>
+            <h3><T k="summary.review" /></h3>
             {run.mistakes.slice(0, 8).map((m, i) => (
               <div key={i} className="mistake">
                 <div>
                   <div className="mistake-prompt">{m.q.word ? m.q.word.en : m.q.prompt}</div>
-                  {m.given && <div className="mistake-given">You: {m.given}</div>}
+                  {m.given && <div className="mistake-given"><T k="summary.you" vars={{ given: m.given }} /></div>}
                 </div>
                 <div className="mistake-correct">{m.q.word ? displayDe(m.q.word) : correctText(m.q)}</div>
               </div>
             ))}
           </div>
         )}
-        <p className="muted small">Daily goal: {Math.min(s.days[today()]?.xp || 0, s.goal)} / {s.goal} XP</p>
+        <p className="muted small"><T k="summary.goal" vars={{ a: Math.min(s.days[today()]?.xp || 0, s.goal), b: s.goal }} /></p>
       </div>
       <div className="summary-actions">
         <Button size="lg" block onClick={onExit}>
-          Continue
+          <T k="common.continue" />
         </Button>
       </div>
     </div>

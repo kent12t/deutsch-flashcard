@@ -5,6 +5,7 @@ import { STORIES } from "../data/stories";
 import { UNITS } from "../data/curriculum";
 import { play, speak, confetti } from "../lib/fx";
 import { setState, getState, addXP, dayOf, useStore } from "../lib/store";
+import { T, useT } from "../lib/i18n";
 
 const XP_PER_CORRECT = 5;
 const XP_FINISH = 10;
@@ -17,6 +18,7 @@ function StoryRun({ unitId }) {
   const story = STORIES[unitId];
   const unit = UNITS.find((u) => u.id === unitId);
   const { close } = useApp();
+  const t = useT();
   const baseRate = useStore((s) => s.settings.rate) || 0.9;
   const autoSpeak = useStore((s) => s.settings.autoSpeak);
   const [phase, setPhase] = useState("dialog"); // dialog | quiz | result
@@ -123,9 +125,9 @@ function StoryRun({ unitId }) {
         <Header title={story.title} onBack={close} />
         <div className="story-result">
           <div className="big-emoji pop">{correct === total ? "🎭" : "👏"}</div>
-          <h2>{correct === total ? "Bravo!" : "Gut gemacht!"}</h2>
+          <h2><T k={correct === total ? "story.bravo" : "story.nice"} /></h2>
           <p className="muted">
-            {correct} / {total} answers correct
+            <T k="story.correct" vars={{ c: correct, t: total }} />
           </p>
           <div className="summary-stats">
             <div className="stat-tile gold">
@@ -133,7 +135,7 @@ function StoryRun({ unitId }) {
               <b>+{reward}</b>
             </div>
             <div className={`stat-tile ${correct === total ? "green" : "blue"}`}>
-              <span>Score</span>
+              <span><T k="common.score" /></span>
               <b>
                 {correct}/{total}
               </b>
@@ -141,7 +143,7 @@ function StoryRun({ unitId }) {
           </div>
           <div className="story-result-actions">
             <Button size="lg" block onClick={close}>
-              Continue
+              <T k="common.continue" />
             </Button>
             <Button
               variant="secondary"
@@ -155,7 +157,7 @@ function StoryRun({ unitId }) {
                 setCorrect(0);
               }}
             >
-              Read it again
+              <T k="story.again" />
             </Button>
           </div>
         </div>
@@ -186,7 +188,7 @@ function StoryRun({ unitId }) {
             <div className="story-feedback">
               {q.x && <p className="muted">{q.x}</p>}
               <Button size="lg" block onClick={nextQ}>
-                {qi + 1 < story.questions.length ? "Weiter" : "See results"}
+                <T k={qi + 1 < story.questions.length ? "common.next" : "story.seeResults"} />
               </Button>
             </div>
           )}
@@ -202,7 +204,7 @@ function StoryRun({ unitId }) {
         <div className="story-intro">
           <span className="lesson-icon">🎭</span>
           <div>
-            <div className="eyebrow">{unit ? `${unit.de} · Dialog` : "Dialog"}</div>
+            <div className="eyebrow">{unit ? <T k="story.eyebrow" vars={{ unit: unit.de }} /> : "Dialog"}</div>
             <p className="muted small">{story.setting}</p>
           </div>
         </div>
@@ -213,13 +215,13 @@ function StoryRun({ unitId }) {
               <div key={i} className={`story-line side-${side}`}>
                 <div className="story-who">
                   <span className="story-chip">{l.who}</span>
-                  <button type="button" className="speaker" aria-label={`Listen: ${l.de}`} onClick={() => say(l)}>
+                  <button type="button" className="speaker" aria-label={t("ui.listen", { text: l.de })} onClick={() => say(l)}>
                     <Icon name="volume" size={18} />
                   </button>
                 </div>
                 <button type="button" className="story-bubble" onClick={() => toggle(i)} aria-expanded={open.has(i)}>
                   <span className="story-de">{l.de}</span>
-                  {open.has(i) ? <span className="story-en">{l.en}</span> : <span className="story-hint">Tap for English</span>}
+                  {open.has(i) ? <span className="story-en">{l.en}</span> : <span className="story-hint"><T k="story.tapEnglish" /></span>}
                 </button>
               </div>
             );
@@ -230,15 +232,15 @@ function StoryRun({ unitId }) {
       <div className="story-actions">
         {lastLine ? (
           <Button size="lg" block onClick={startQuiz}>
-            Questions · {story.questions.length}
+            <T k="story.questions" vars={{ n: story.questions.length }} />
           </Button>
         ) : (
           <Button size="lg" block onClick={reveal} disabled={playing}>
-            Weiter
+            <T k="common.next" />
           </Button>
         )}
         <Button variant="secondary" block onClick={playAll}>
-          {playing ? "Stop" : lastLine ? "Play again" : "Play all"}
+          <T k={playing ? "common.stop" : lastLine ? "story.playAgain" : "story.playAll"} />
         </Button>
       </div>
     </div>

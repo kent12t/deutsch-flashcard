@@ -5,18 +5,20 @@ import { useStore } from "../lib/store";
 import { GRAMMAR, grammarById } from "../data/grammar";
 import { LEVELS } from "../data/curriculum";
 import { grammarSession } from "../lib/questions";
+import { T, useT } from "../lib/i18n";
 
 const stars = (best) => (best >= 0.95 ? 3 : best >= 0.85 ? 2 : best >= 0.7 ? 1 : 0);
 
 export default function Grammar() {
   const s = useStore();
+  const t = useT();
   const { openLesson } = useApp();
   const done = GRAMMAR.filter((g) => s.grammar[g.id]?.done).length;
   return (
     <div className="page">
       <h1 className="page-title">Grammatik</h1>
       <p className="muted">
-        Short explanations, then practice. Pass with 70% — get ⭐⭐⭐ with a near-perfect run. {done}/{GRAMMAR.length} done.
+        <T k="grammar.intro" vars={{ done, total: GRAMMAR.length }} />
       </p>
       {LEVELS.map((lv) => (
         <section key={lv.id}>
@@ -32,7 +34,7 @@ export default function Grammar() {
                     <b>{g.title}</b>
                     <small>{g.en}</small>
                   </span>
-                  <span className="stars" aria-label={`${st} stars`}>
+                  <span className="stars" aria-label={t("grammar.stars", { n: st })}>
                     {[0, 1, 2].map((i) => (
                       <span key={i} className={i < st ? "on" : ""}>★</span>
                     ))}
@@ -61,10 +63,14 @@ export function LessonView({ id }) {
           <span className="lesson-icon">{g.icon}</span>
           <div>
             <div className="eyebrow">
-              {g.level} · Grammar
+              <T k="grammar.eyebrow" vars={{ level: g.level }} />
             </div>
             <h1>{g.en}</h1>
-            {p && <div className="muted small">Best score: {Math.round(p.best * 100)}% · {p.attempts} attempt{p.attempts === 1 ? "" : "s"}</div>}
+            {p && (
+              <div className="muted small">
+                <T k={p.attempts === 1 ? "grammar.bestOne" : "grammar.bestMany"} vars={{ pct: Math.round(p.best * 100), n: p.attempts }} />
+              </div>
+            )}
           </div>
         </div>
         {g.blocks.map((b, i) => (
@@ -72,7 +78,7 @@ export function LessonView({ id }) {
         ))}
         <div className="lesson-cta">
           <Button size="lg" block onClick={start}>
-            <Icon name="play" size={18} /> Practise · {g.exercises.length} exercises
+            <Icon name="play" size={18} /> <T k="grammar.practise" vars={{ n: g.exercises.length }} />
           </Button>
         </div>
       </div>

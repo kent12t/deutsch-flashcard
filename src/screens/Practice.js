@@ -6,11 +6,13 @@ import { practiceSession, wordQuestion, shuffle } from "../lib/questions";
 import { canSpeak } from "../lib/fx";
 import { deckOf } from "../lib/deckio";
 import { useCurrentUnit, nextStep } from "./Home";
+import { T, useT } from "../lib/i18n";
 
 const uniq = (ws) => [...new Map(ws.map((w) => [w.key, w])).values()];
 
 export default function Practice() {
   const s = useStore();
+  const t = useT();
   const app = useApp();
   const { words, startSession, openGame, setTab } = app;
   const { unit: curUnit, np: curNp } = useCurrentUnit();
@@ -41,47 +43,47 @@ export default function Practice() {
       {!due.length && !known.length ? (
         <section className="card review-card calm">
           <div>
-            <h2>Nothing to review yet.</h2>
-            <p className="muted small">Words you learn show up here when it is time to review them.</p>
+            <h2><T k="practice.emptyTitle" /></h2>
+            <p className="muted small"><T k="practice.emptyText" /></p>
             <button className="pr-empty-link" onClick={() => nextStep(curUnit, curNp, s, words, app).run()}>
-              Learn your first words <Icon name="chevron" size={16} />
+              <T k="practice.firstWords" /> <Icon name="chevron" size={16} />
             </button>
           </div>
         </section>
       ) : (
         <section className={`card review-card ${due.length ? "" : "calm"}`}>
           <div>
-            <div className="eyebrow">Spaced repetition</div>
-            <h2>{due.length ? `${due.length} words ready for review` : "Nothing due right now"}</h2>
-            <p className="muted small">{due.length ? "Reviewing at the right moment moves words into long-term memory." : "Come back later — your words are resting in memory."}</p>
+            <div className="eyebrow"><T k="practice.srs" /></div>
+            <h2><T k={due.length ? "practice.dueTitle" : "practice.nothingDue"} vars={{ n: due.length }} /></h2>
+            <p className="muted small"><T k={due.length ? "practice.dueText" : "practice.restingText"} /></p>
           </div>
           {due.length > 0 && (
-            <Button size="lg" onClick={() => go("Daily review", practiceSession(due, s.words, words, { count: 15 }), "review")}>
-              Review now
+            <Button size="lg" onClick={() => go(t("title.dailyReview"), practiceSession(due, s.words, words, { count: 15 }), "review")}>
+              <T k="practice.reviewNow" />
             </Button>
           )}
         </section>
       )}
 
-      <h2 className="section-title">Arcade</h2>
+      <h2 className="section-title"><T k="practice.arcade" /></h2>
       <div className="game-grid">
         <button className="game-card g-blitz" onClick={() => openGame("blitz")}>
           <span className="game-emoji">🌩️</span>
           <b>Artikel-Blitz</b>
-          <small>der, die or das? 60 seconds.</small>
-          <span className="game-best">Best: {s.games.blitz}</span>
+          <small><T k="practice.blitzSub" /></small>
+          <span className="game-best"><T k="practice.best" vars={{ n: s.games.blitz }} /></span>
         </button>
         <button className="game-card g-match" onClick={() => openGame("match")}>
           <span className="game-emoji">🧩</span>
           <b>Wort-Paare</b>
-          <small>Match German to English, fast.</small>
-          <span className="game-best">Best: {s.games.match}</span>
+          <small><T k="practice.matchSub" /></small>
+          <span className="game-best"><T k="practice.best" vars={{ n: s.games.match }} /></span>
         </button>
         <button className="game-card g-gym" onClick={() => openGame("gym")}>
           <span className="game-emoji">🏋️</span>
           <b>Verb-Gym</b>
-          <small>Conjugation sprints.</small>
-          <span className="game-best">Best: {s.games.gym}</span>
+          <small><T k="practice.gymSub" /></small>
+          <span className="game-best"><T k="practice.best" vars={{ n: s.games.gym }} /></span>
         </button>
         <button
           className="game-card g-listen"
@@ -93,25 +95,25 @@ export default function Practice() {
         >
           <span className="game-emoji">🎧</span>
           <b>Hör-Training</b>
-          <small>{canSpeak() ? "Hear it, type it." : "Needs speech support"}</small>
-          <span className="game-best">10 words</span>
+          <small><T k={canSpeak() ? "practice.listenSub" : "practice.needsSpeech"} /></small>
+          <span className="game-best"><T k="practice.tenWords" /></span>
         </button>
       </div>
 
-      <h2 className="section-title">Focus</h2>
+      <h2 className="section-title"><T k="practice.focus" /></h2>
       <div className="stack">
-        <button className={`action-row card ${weak.length ? "" : "hm-row-static"}`} onClick={() => weak.length && go("Weak words", practiceSession(weak, s.words, words, { count: 12 }))}>
+        <button className={`action-row card ${weak.length ? "" : "hm-row-static"}`} onClick={() => weak.length && go(t("practice.weak"), practiceSession(weak, s.words, words, { count: 12 }))}>
           <span className="action-icon">🩹</span>
           <span>
-            <b>Weak words</b>
-            <small>{weak.length ? `Your ${weak.length} most-missed words` : "Words you miss will show up here"}</small>
+            <b><T k="practice.weak" /></b>
+            <small><T k={weak.length ? "practice.weakSub" : "practice.weakEmpty"} vars={{ n: weak.length }} /></small>
           </span>
           {weak.length > 0 && <Icon name="chevron" />}
         </button>
 
         <div className="card">
           <div className="card-head">
-            <h3>🎲 Mixed practice</h3>
+            <h3>🎲 <T k="practice.mixed" /></h3>
           </div>
           <div className="chips">
             {["A1", "A2", "B1"].map((l) => (
@@ -121,13 +123,13 @@ export default function Practice() {
             ))}
           </div>
           <div className="row-between">
-            <span className="muted small">{levelWords.length} words</span>
+            <span className="muted small"><T k="common.words" vars={{ n: levelWords.length }} /></span>
             <div className="row">
-              <Button variant="secondary" onClick={() => go(`Mixed ${levels.join("+")}`, practiceSession(levelWords, s.words, words, { count: 12 }))}>
-                Quick 12
+              <Button variant="secondary" onClick={() => go(t("practice.mixedTitle", { levels: levels.join("+") }), practiceSession(levelWords, s.words, words, { count: 12 }))}>
+                <T k="practice.quick12" />
               </Button>
-              <Button variant="secondary" onClick={() => go(`Exam ${levels.join("+")}`, practiceSession(levelWords, s.words, words, { count: 15, strict: true }))}>
-                Exam mode
+              <Button variant="secondary" onClick={() => go(t("practice.examTitle", { levels: levels.join("+") }), practiceSession(levelWords, s.words, words, { count: 15, strict: true }))}>
+                <T k="common.examMode" />
               </Button>
             </div>
           </div>
@@ -135,48 +137,48 @@ export default function Practice() {
 
         <div className="card">
           <div className="card-head">
-            <h3>🎓 Class decks</h3>
-            <span className="muted small">your original quizzes</span>
+            <h3>🎓 <T k="practice.classDecks" /></h3>
+            <span className="muted small"><T k="practice.classSub" /></span>
           </div>
           <div className="chips">
             {["1", "2", "3", "4"].map((q) => (
               <button key={q} className={`chip-toggle ${quizzes.includes(q) ? "on" : ""}`} onClick={() => toggle(quizzes, setQuizzes, q)}>
-                Quiz {q}
+                <T k="common.quiz" vars={{ n: q }} />
               </button>
             ))}
           </div>
           <div className="row-between">
-            <span className="muted small">{classWords.length} words · strict typing with plurals</span>
-            <Button variant="secondary" onClick={() => go(`Class · Quiz ${quizzes.join(", ")}`, practiceSession(classWords, s.words, words, { count: 15, strict: true }))}>
-              Start
+            <span className="muted small"><T k="practice.classInfo" vars={{ n: classWords.length }} /></span>
+            <Button variant="secondary" onClick={() => go(t("practice.classTitle", { list: quizzes.join(", ") }), practiceSession(classWords, s.words, words, { count: 15, strict: true }))}>
+              <T k="common.start" />
             </Button>
           </div>
         </div>
 
         <div className="card">
           <div className="card-head">
-            <h3>✍️ My words</h3>
-            <span className="muted small">{customWords.length ? `${customWords.length} words` : ""}</span>
+            <h3>✍️ <T k="common.myWords" /></h3>
+            <span className="muted small">{customWords.length ? <T k="common.words" vars={{ n: customWords.length }} /> : ""}</span>
           </div>
           {!customDecks.length && (
             <>
-              <p className="muted small">Import your class list or add words.</p>
+              <p className="muted small"><T k="practice.myWordsEmpty" /></p>
               <button className="pr-empty-link" onClick={() => setTab("words")}>
-                Open Wörter <Icon name="chevron" size={16} />
+                <T k="practice.openWords" /> <Icon name="chevron" size={16} />
               </button>
             </>
           )}
           {customDecks.map(([name, ws]) => (
             <div key={name} className="row-between deck-practice">
               <span>
-                <b>{name}</b> <span className="muted small">· {ws.length} words</span>
+                <b>{name}</b> <span className="muted small"><T k="practice.deckWords" vars={{ n: ws.length }} /></span>
               </span>
               <div className="row">
                 <Button variant="secondary" size="sm" onClick={() => go(name, practiceSession(ws, s.words, words, { count: 12 }))}>
-                  Practice
+                  <T k="common.practice" />
                 </Button>
-                <Button variant="secondary" size="sm" onClick={() => go(`Exam · ${name}`, practiceSession(ws, s.words, words, { count: 15, strict: true }))}>
-                  Exam mode
+                <Button variant="secondary" size="sm" onClick={() => go(t("practice.deckExam", { name }), practiceSession(ws, s.words, words, { count: 15, strict: true }))}>
+                  <T k="common.examMode" />
                 </Button>
               </div>
             </div>

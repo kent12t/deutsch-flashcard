@@ -1,5 +1,6 @@
 import React from "react";
 import { speak, play } from "../lib/fx";
+import { useT } from "../lib/i18n";
 
 const PATHS = {
   home: "M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z",
@@ -36,11 +37,12 @@ export function Button({ variant = "primary", size, block, className = "", child
 }
 
 export function Speaker({ text, size = 20, className = "" }) {
+  const t = useT();
   return (
     <button
       type="button"
       className={`speaker ${className}`}
-      aria-label={`Listen: ${text}`}
+      aria-label={t("ui.listen", { text })}
       onClick={(e) => {
         e.stopPropagation();
         speak(text);
@@ -87,10 +89,11 @@ export function ArticleTag({ art }) {
 }
 
 export function Header({ title, onBack, right }) {
+  const t = useT();
   return (
     <header className="subheader">
       {onBack && (
-        <button className="icon-btn" onClick={onBack} aria-label="Back">
+        <button className="icon-btn" onClick={onBack} aria-label={t("common.back")}>
           <Icon name="back" />
         </button>
       )}
@@ -101,13 +104,14 @@ export function Header({ title, onBack, right }) {
 }
 
 export function Sheet({ open, onClose, children, title }) {
+  const t = useT();
   if (!open) return null;
   return (
     <div className="sheet-backdrop" onClick={onClose}>
       <div className="sheet" role="dialog" aria-modal="true" aria-label={title} onClick={(e) => e.stopPropagation()}>
         <div className="sheet-head">
           <h2>{title}</h2>
-          <button className="icon-btn" onClick={onClose} aria-label="Close">
+          <button className="icon-btn" onClick={onClose} aria-label={t("common.close")}>
             <Icon name="x" />
           </button>
         </div>

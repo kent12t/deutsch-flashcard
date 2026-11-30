@@ -6,6 +6,7 @@ import { play, speak, confetti } from "../lib/fx";
 import { shuffle, conjQuestion } from "../lib/questions";
 import { check } from "../lib/answer";
 import { displayDe } from "../lib/words";
+import { T, useT } from "../lib/i18n";
 
 const DURATION = 60;
 
@@ -47,22 +48,23 @@ function finishGame(name, score, xp) {
 
 function Shell({ title, emoji, rules, best, phase, onStart, children, result, extra }) {
   const { close } = useApp();
+  const t = useT();
   if (phase === "intro")
     return (
       <div className="game">
         <div className="game-top">
-          <button className="icon-btn" onClick={close} aria-label="Close">
+          <button className="icon-btn" onClick={close} aria-label={t("common.close")}>
             <Icon name="x" />
           </button>
         </div>
         <div className="game-intro">
           <div className="big-emoji pop">{emoji}</div>
           <h1>{title}</h1>
-          <p className="muted">{rules}</p>
+          <p className="muted"><T k={rules} /></p>
           {extra}
-          <div className="game-best-big">Personal best: {best}</div>
+          <div className="game-best-big"><T k="games.best" vars={{ n: best }} /></div>
           <Button size="lg" block onClick={onStart}>
-            Start
+            <T k="common.start" />
           </Button>
         </div>
       </div>
@@ -72,10 +74,10 @@ function Shell({ title, emoji, rules, best, phase, onStart, children, result, ex
       <div className="game">
         <div className="game-intro">
           <div className="big-emoji pop">{result.record ? "🏆" : "⏱️"}</div>
-          <h1>{result.record ? "New record!" : "Time's up!"}</h1>
+          <h1><T k={result.record ? "games.newRecord" : "games.timeUp"} /></h1>
           <div className="summary-stats">
             <div className="stat-tile blue">
-              <span>Score</span>
+              <span><T k="common.score" /></span>
               <b>{result.score}</b>
             </div>
             <div className="stat-tile gold">
@@ -85,7 +87,7 @@ function Shell({ title, emoji, rules, best, phase, onStart, children, result, ex
           </div>
           {result.misses?.length > 0 && (
             <div className="mistakes">
-              <h3>Missed</h3>
+              <h3><T k="games.missed" /></h3>
               {result.misses.slice(0, 6).map((m, i) => (
                 <div key={i} className="mistake">
                   <div className="mistake-prompt">{m.prompt}</div>
@@ -96,10 +98,10 @@ function Shell({ title, emoji, rules, best, phase, onStart, children, result, ex
           )}
           <div className="row">
             <Button variant="secondary" size="lg" onClick={close}>
-              Done
+              <T k="common.done" />
             </Button>
             <Button size="lg" onClick={onStart}>
-              Play again
+              <T k="games.playAgain" />
             </Button>
           </div>
         </div>
@@ -110,16 +112,17 @@ function Shell({ title, emoji, rules, best, phase, onStart, children, result, ex
 
 function TimerBar({ left, score, label }) {
   const { close } = useApp();
+  const t = useT();
   return (
     <div className="game-top">
-      <button className="icon-btn" onClick={close} aria-label="Quit">
+      <button className="icon-btn" onClick={close} aria-label={t("games.quit")}>
         <Icon name="x" />
       </button>
       <div className="session-progress">
         <Bar value={left / DURATION} color={left < 10 ? "var(--bad)" : "var(--gold)"} />
       </div>
       <div className="game-score">
-        <small>{label}</small>
+        <small><T k={label} /></small>
         <b>{score}</b>
       </div>
     </div>
@@ -190,10 +193,10 @@ export function Blitz() {
   });
 
   return (
-    <Shell title="Artikel-Blitz" emoji="🌩️" rules="A noun appears — hit der, die or das. Right answers score, wrong ones cost 3 seconds. 10 in a row doubles your points." best={s.games.blitz} phase={phase} onStart={start} result={result}>
-      <TimerBar left={left} score={score} label="score" />
+    <Shell title="Artikel-Blitz" emoji="🌩️" rules="games.blitzRules" best={s.games.blitz} phase={phase} onStart={start} result={result}>
+      <TimerBar left={left} score={score} label="games.scoreLabel" />
       <div className="blitz">
-        <div className={`combo-big ${combo >= 3 ? "on" : ""}`}>{combo >= 3 ? `🔥 ${combo}× combo` : " "}</div>
+        <div className={`combo-big ${combo >= 3 ? "on" : ""}`}>{combo >= 3 ? <T k="games.combo" vars={{ n: combo }} /> : " "}</div>
         {w && (
           <div className={`blitz-card ${flash ? (flash.ok ? "ok g-" + w.art : "bad") : ""}`} key={i}>
             <div className="blitz-word">
@@ -298,9 +301,9 @@ export function Match() {
   }, [selL, selR]);
 
   return (
-    <Shell title="Wort-Paare" emoji="🧩" rules="Tap a German word, then its English match. Pairs refill instantly. Chain matches for bonus points; wrong taps cost 30." best={s.games.match} phase={phase} onStart={start} result={result}>
-      <TimerBar left={timeLeft} score={score} label="score" />
-      <div className={`combo-big ${combo >= 3 ? "on" : ""}`}>{combo >= 3 ? `🔥 ${combo}× chain` : " "}</div>
+    <Shell title="Wort-Paare" emoji="🧩" rules="games.matchRules" best={s.games.match} phase={phase} onStart={start} result={result}>
+      <TimerBar left={timeLeft} score={score} label="games.scoreLabel" />
+      <div className={`combo-big ${combo >= 3 ? "on" : ""}`}>{combo >= 3 ? <T k="games.chain" vars={{ n: combo }} /> : " "}</div>
       <div className="match-grid">
         <div className="match-col">
           {left.map((x, idx) => (
@@ -346,6 +349,7 @@ const TENSES = [
 ];
 
 export function VerbGym() {
+  const t = useT();
   const s = useStore();
   const [phase, setPhase] = useState("intro");
   const [tenses, setTenses] = useState(["pres"]);
@@ -407,8 +411,8 @@ export function VerbGym() {
   );
 
   return (
-    <Shell title="Verb-Gym" emoji="🏋️" rules="Conjugate as many verbs as you can in 60 seconds. Pick the tenses you want to train." best={s.games.gym} phase={phase} onStart={start} result={result} extra={picker}>
-      <TimerBar left={left} score={score} label="reps" />
+    <Shell title="Verb-Gym" emoji="🏋️" rules="games.gymRules" best={s.games.gym} phase={phase} onStart={start} result={result} extra={picker}>
+      <TimerBar left={left} score={score} label="games.repsLabel" />
       {q && (
         <form className="gym" onSubmit={submit}>
           <div className="q-label">{q.label}</div>
@@ -416,10 +420,10 @@ export function VerbGym() {
           <div className={`gym-prompt ${fb ? (fb.ok ? "ok" : "bad") : ""}`}>
             {q.prompt.replace(" ___", "")} <span className="gap">{fb && !fb.ok ? q.answer : fb?.ok ? text : " "}</span>
           </div>
-          <input ref={ref} className="answer-input" value={text} onChange={(e) => setText(e.target.value)} placeholder={q.tense === "perf" ? "z. B. hat gemacht" : "Form…"} autoComplete="off" autoCapitalize="off" spellCheck="false" lang="de" disabled={!!fb} />
+          <input ref={ref} className="answer-input" value={text} onChange={(e) => setText(e.target.value)} placeholder={q.tense === "perf" ? t("games.placePerf") : t("games.placeForm")} autoComplete="off" autoCapitalize="off" spellCheck="false" lang="de" disabled={!!fb} />
           <UmlautBar inputRef={ref} onInsert={setText} />
           <Button type="submit" size="lg" block disabled={!text.trim() || !!fb}>
-            Check
+            <T k="common.check" />
           </Button>
         </form>
       )}
