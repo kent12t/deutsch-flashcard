@@ -2,15 +2,16 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { useApp } from "../App";
 import { Button, Header, Icon, Sheet } from "../components/ui";
-import { InkStamp, PostcardBack, PostcardFront, Ticket, ItemDoc, pickUp } from "../components/paper";
+import { InkStamp, RareStamp, PostcardBack, PostcardFront, Ticket, ItemDoc, pickUp } from "../components/paper";
 import { CITIES, COUNTRIES, TRAINS, DAYS, STAY_DAYS, FINISH } from "../data/journey/route";
 import { EPISODES, ITEMS } from "../data/journey";
 import { departures, depart, arrive, cancelRide, work, applyEffect, addItem, finishEpisode, stranded, holds, recallCards, RIDE_PAY, WORK_PAY, WORK_QUESTIONS } from "../lib/journey";
-import { useStore, getState, setState, updateJourney, startNewJourney, addXP, dayOf, isDue } from "../lib/store";
+import WeekPlan from "../components/WeekPlan";
+import { useStore, getState, weekFor, setState, updateJourney, startNewJourney, addXP, dayOf, isDue } from "../lib/store";
 import { logMistake } from "../lib/mistakes";
 import { practiceSession, shuffle } from "../lib/questions";
 import { currentLevel, T, useT } from "../lib/i18n";
-import { play, speak, confetti } from "../lib/fx";
+import { play, speak, confetti, ambience } from "../lib/fx";
 
 const XP_PER_CORRECT = 5;
 const XP_FINISH = 10;
@@ -147,6 +148,8 @@ function Hub({ go }) {
           </div>
         </section>
 
+        <div className="jr-week"><WeekPlan week={weekFor(s)} /></div>
+
         <nav className="jr-collections">
           <button className="jr-col" onClick={() => go("passport")}>
             <span className="jr-col-icon" aria-hidden="true">🛂</span>
@@ -248,8 +251,9 @@ function useRide() {
       title: t("journey.rideTitle", { train: TRAINS[ride.train].label, city: CITIES[ride.to].de }),
       questions: practiceSession(list, s.words, words, { count: list.length }),
       mode: TRAINS[ride.train].ride.review ? "review" : "journey",
+      ride: true,
       back: { type: "journey" },
-      onFinish: ({ correct }) => updateJourney((j) => arrive(j, correct)),
+      onFinish: ({ correct }) => updateJourney((j, s) => (dayOf(s).rides++, arrive(j, correct))),
     });
   };
 }
@@ -266,7 +270,7 @@ function useWork() {
       questions: practiceSession(list, s.words, words, { count: list.length }),
       mode: "journey",
       back: { type: "journey" },
-      onFinish: ({ correct }) => updateJourney((j) => work(j, correct)),
+      onFinish: ({ correct }) => updateJourney((j, s) => (dayOf(s).shifts++, work(j, correct))),
     });
   };
 }
@@ -360,10 +364,20 @@ function Episode({ city, onDone }) {
   const endRef = useRef(null);
   const node = ep.scenes[pos.scene]?.[pos.i];
 
+  // the episode's ambience bed; a node { ambience } changes it mid-episode, and leaving stops it
+  useEffect(() => {
+    ambience(ep.ambience || null);
+    return () => ambience(null);
+  }, [city]);
+
   // entering a node: speak lines, hand over items, follow jumps
   useEffect(() => {
     if (!node) return;
     if (node.go && Object.keys(node).length === 1) return void setPos({ scene: node.go, i: 0 });
+    if ("ambience" in node && Object.keys(node).length === 1) {
+      ambience(node.ambience);
+      return void setPos({ scene: pos.scene, i: pos.i + 1 });
+    }
     if (node.if) return void setPos(holds(node.if, getState().journey) ? { scene: node.go, i: 0 } : { scene: pos.scene, i: pos.i + 1 });
     if (node.who && autoSpeak) speak(node.de);
     if (node.item) {
@@ -419,6 +433,7 @@ function Episode({ city, onDone }) {
       finishEpisode(j, city, lines);
       addXP(s, xp);
       dayOf(s).stories++;
+      dayOf(s).postcards++;
     });
     play("postcard");
     setSent({ lines, xp, first });
@@ -683,6 +698,7 @@ function PostcardWriter({ slots, onSend }) {
 // ── Passport, album, suitcase ───────────────────────────────────────
 function Passport({ onBack }) {
   const j = useStore((s) => s.journey);
+  const weeks = Object.keys(useStore((s) => s.weeks) || {}).sort();
   const pages = Object.keys(COUNTRIES)
     .map((c) => ({ c, stamps: j.stamps.filter((s) => CITIES[s.city].country === c) }))
     .filter((p) => p.stamps.length);
@@ -700,6 +716,16 @@ function Passport({ onBack }) {
             </div>
           </section>
         ))}
+        {weeks.length > 0 && (
+          <section className="jr-pass-page jr-pass-back">
+            <h3 className="eyebrow"><T k="week.stamp" /></h3>
+            <div className="jr-stamps">
+              {weeks.map((w) => (
+                <RareStamp key={w} week={w} />
+              ))}
+            </div>
+          </section>
+        )}
       </div>
     </div>
   );
@@ -740,7 +766,7 @@ function Suitcase({ onBack }) {
         {j.items.length === 0 && <p className="muted"><T k="journey.emptySuitcase" /></p>}
         <div className="jr-items">
           {j.items.map((id) => (
-            <button key={id} className="jr-item card" onClick={() => (pickUp(), setOpen(id))}>
+            <button key={id} className="jr-item card" onClick={() => (pickUp(), setOpen(id), setState((s) => void dayOf(s).rereads++))}>
               <b>{ITEMS[id].title}</b>
               <small className="muted">{ITEMS[id].lines[0].de}</small>
             </button>

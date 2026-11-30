@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
-import { touchStreak, liveStreak, questsFor, levelInfo, xpForLevel, today } from "./store";
+import { touchStreak, liveStreak, questsFor, levelInfo, xpForLevel, today, weekStart, weekFor, claimWeek, setState, getState, startNewJourney, WEEK_BONUS, WEEK_TARGET } from "./store";
 
 const at = (y, m, d) => new Date(y, m - 1, d, 12, 0, 0);
 const fresh = () => ({ words: {}, days: {}, goal: 50, streak: { count: 0, best: 0, last: null, freezes: 1 } });
@@ -155,5 +155,83 @@ describe("profile and data safety", () => {
     expect(a.getState().xp).toBe(0);
     expect(a.restoreBackup()).toBe(true);
     expect(a.getState().xp).toBe(123);
+  });
+});
+
+describe("journey telegrams", () => {
+  const dates = Array.from({ length: 60 }, (_, i) => `2025-04-${String((i % 28) + 1).padStart(2, "0")}`);
+  const JOURNEY_IDS = ["postcard", "ride", "reread", "shift"];
+
+  it("never picks journey tasks before a journey has started", () => {
+    for (const d of dates) for (const q of questsFor(fresh(), d)) expect(JOURNEY_IDS).not.toContain(q.id);
+  });
+  it("can pick journey tasks once a journey exists, and picks deterministically", () => {
+    const s = { ...fresh(), journey: {} };
+    const ids = new Set();
+    for (const d of dates) {
+      const a = questsFor(s, d).map((q) => q.id);
+      expect(questsFor(s, d).map((q) => q.id)).toEqual(a);
+      expect(new Set(a).size).toBe(3);
+      a.forEach((id) => ids.add(id));
+    }
+    expect(JOURNEY_IDS.some((id) => ids.has(id))).toBe(true);
+  });
+  it("counts journey counters on the day record", () => {
+    const s = { ...fresh(), journey: {} };
+    const d = dates.find((x) => questsFor(s, x).some((q) => q.id === "ride"));
+    s.days[d] = { xp: 0, rides: 1, quests: [] };
+    expect(questsFor(s, d).find((q) => q.id === "ride")).toMatchObject({ done: true, value: 1 });
+  });
+});
+
+describe("weekly timetable", () => {
+  it("runs Monday to Sunday", () => {
+    expect(weekStart("2025-03-10")).toBe("2025-03-10"); // Monday
+    expect(weekStart("2025-03-16")).toBe("2025-03-10"); // Sunday
+    expect(weekStart("2025-03-17")).toBe("2025-03-17");
+  });
+  it("counts days with the goal met in this week only", () => {
+    const s = fresh();
+    s.days = { "2025-03-09": { xp: 60 }, "2025-03-10": { xp: 50 }, "2025-03-11": { xp: 49 }, "2025-03-12": { xp: 80 } };
+    expect(weekFor(s, "2025-03-12")).toMatchObject({ start: "2025-03-10", value: 2, done: false, claimed: false });
+  });
+  it("pays out once per week: stamp and fund bonus", () => {
+    setState((s) => {
+      s.weeks = {};
+      s.journey = null;
+      s.fundCredit = 0;
+      s.goal = 50;
+      for (let i = 0; i < WEEK_TARGET; i++) s.days[`2025-03-${10 + i}`] = { xp: 50, quests: [] };
+    });
+    startNewJourney();
+    const before = getState().journey.money;
+    claimWeek();
+    claimWeek();
+    const s = getState();
+    expect(Object.keys(s.weeks)).toEqual(["2025-03-10"]);
+    expect(s.journey.money).toBe(before + WEEK_BONUS);
+    expect(weekFor(s).claimed).toBe(true);
+  });
+  it("does not pay out before the target is met", () => {
+    setState((s) => {
+      s.weeks = {};
+      s.days = {};
+    });
+    const money = getState().journey.money;
+    claimWeek();
+    expect(getState().weeks).toEqual({});
+    expect(getState().journey.money).toBe(money);
+  });
+  it("banks the bonus until a journey starts", () => {
+    setState((s) => {
+      s.weeks = {};
+      s.journey = null;
+      s.fundCredit = 0;
+      for (let i = 0; i < WEEK_TARGET; i++) s.days[`2025-03-${10 + i}`] = { xp: 50, quests: [] };
+    });
+    claimWeek();
+    expect(getState().fundCredit).toBe(WEEK_BONUS);
+    startNewJourney();
+    expect(getState().fundCredit).toBe(0);
   });
 });

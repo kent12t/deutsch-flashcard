@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { Bar, Button, Icon, Rich, Speaker, ArticleTag, UmlautBar } from "../components/ui";
 import { check, sentenceKey } from "../lib/answer";
-import { play, speak, confetti } from "../lib/fx";
+import { play, speak, confetti, ambience } from "../lib/fx";
 import { setState, addXP, recordWord, dayOf, getState, useStore, today, toast } from "../lib/store";
 import { entryFor, logMistake } from "../lib/mistakes";
 import { listenOnce, gradeSpeech, snoozeSpeaking, disableSpeakingForSession } from "../lib/speech";
@@ -12,7 +12,7 @@ import { T, useT } from "../lib/i18n";
 
 const ARTICLES = ["der", "die", "das"];
 
-export default function Session({ title, questions, onExit, mode = "words", grammarId, onFinish }) {
+export default function Session({ title, questions, onExit, mode = "words", grammarId, onFinish, ride = false }) {
   const [queue, setQueue] = useState(questions);
   const [idx, setIdx] = useState(0);
   const [phase, setPhase] = useState("answer"); // answer | feedback | done
@@ -21,6 +21,13 @@ export default function Session({ title, questions, onExit, mode = "words", gram
   const [burst, setBurst] = useState(null);
   const run = useRef({ xp: 0, correct: 0, answered: 0, maxCombo: 0, mistakes: [], retried: new Set(), start: Date.now() });
   const autoSpeak = useStore((s) => s.settings.autoSpeak);
+
+  // a train ride has the rumble of the rails under it; leaving the session (quit or finish) ends it
+  useEffect(() => {
+    if (!ride) return;
+    ambience("train");
+    return () => ambience(null);
+  }, [ride]);
 
   const q = queue[idx];
   const graded = queue.filter((x) => x.kind !== "intro").length;

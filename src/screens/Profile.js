@@ -4,7 +4,7 @@ import HowItWorks from "../components/HowItWorks";
 import { T, useT } from "../lib/i18n";
 import { useStore, setState, levelInfo, liveStreak, today, ACHIEVEMENTS, stats, resetAll, importState, getState, setProfile, hasBackup, restoreBackup } from "../lib/store";
 import { resizeAvatar } from "../lib/avatar";
-import { canSpeak, speak } from "../lib/fx";
+import { canSpeak, speak, syncAmbience } from "../lib/fx";
 import { hasRecognition } from "../lib/speech";
 import { useSyncStatus, sendMagicLink, signOut, syncNow } from "../lib/sync";
 
@@ -91,10 +91,13 @@ export default function Profile() {
     if (!file) return;
     resizeAvatar(file).then((a) => setProfile({ avatar: a }), (err) => alert(err.message));
   }
-  const setSetting = (k, v) => setState((st) => {
+  const setSetting = (k, v) => {
+    setState((st) => {
       st.settings[k] = v;
       st.settingsUpdatedAt = Date.now();
     });
+    if (k === "sound" || k === "ambience") syncAmbience();
+  };
   const acc = s.stats.answered ? Math.round((s.stats.correct / s.stats.answered) * 100) : 0;
 
   function exportData() {
@@ -253,6 +256,10 @@ export default function Profile() {
         <label className="setting">
           <span><T k="profile.sound" /></span>
           <input type="checkbox" className="switch" checked={s.settings.sound} onChange={(e) => setSetting("sound", e.target.checked)} />
+        </label>
+        <label className="setting">
+          <span><T k="profile.ambience" /></span>
+          <input type="checkbox" className="switch" checked={!!s.settings.ambience} disabled={!s.settings.sound} onChange={(e) => setSetting("ambience", e.target.checked)} />
         </label>
         <label className="setting">
           <span><T k="profile.autoSpeak" /></span>

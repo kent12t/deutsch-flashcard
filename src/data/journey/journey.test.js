@@ -5,7 +5,7 @@ import { UNITS } from "../curriculum";
 import { knownCondition } from "../../lib/journey";
 
 const unitIds = new Set(UNITS.map((u) => u.id));
-const NODE_KEYS = ["say", "who", "choose", "item", "ask", "effect", "postcard", "go", "if", "recall"];
+const NODE_KEYS = ["say", "who", "choose", "item", "ask", "effect", "postcard", "go", "if", "recall", "ambience"];
 
 describe("route", () => {
   it("has a start and a finish", () => {
@@ -68,6 +68,7 @@ describe("episodes", () => {
         expect(ep.title?.trim()).toBeTruthy();
         expect(ep.setting?.trim()).toBeTruthy();
         expect(ep.scenes.start?.length).toBeGreaterThan(0);
+        if (ep.ambience) expect(["train", "cafe", "station"], "ambience").toContain(ep.ambience);
       });
 
       const nodes = Object.entries(ep.scenes).flatMap(([scene, list]) => list.map((n, i) => ({ n, at: `${scene}[${i}]` })));
@@ -81,6 +82,7 @@ describe("episodes", () => {
             expect(n.go, `${at} an if node needs a go`).toBeTruthy();
             if (n.if.startsWith("item:")) expect(ITEMS[n.if.slice(5)], `${at} item ${n.if}`).toBeTruthy();
           }
+          if ("ambience" in n) expect([null, "train", "cafe", "station"], `${at} unknown ambience`).toContain(n.ambience);
           if (n.recall) expect(n.recall.n, at).toBeGreaterThan(0);
           if (n.item) expect(ITEMS[n.item], `${at} item ${n.item}`).toBeTruthy();
           if (n.who) {
