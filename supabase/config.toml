@@ -1,0 +1,11 @@
+# Minimal Supabase CLI / GitHub-integration config.
+# Deliberately has no [auth] or [api] sections: anything declared here can be pushed to the
+# hosted project, and auth settings (site URL, redirect URLs, email) are managed in the dashboard.
+project_id = "deutsch-flashcard"
+
+[db]
+# Local dev only. Match the hosted project's Postgres version (Dashboard → Settings → Infrastructure).
+major_version = 17
+
+[db.migrations]
+enabled = true
