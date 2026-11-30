@@ -288,8 +288,10 @@ function Board({ onBack }) {
               <span role="cell" className="jr-time">{boardTime(i)}</span>
               <span role="cell" className="jr-train">{TRAINS[d.train].label}</span>
               <span role="cell" className="jr-to">
-                {CITIES[d.to].de}
-                {d.visited && <span className="jr-seen" aria-label={t("journey.visited")}> ✓</span>}
+                <span>
+                  {CITIES[d.to].de}
+                  {d.visited && <span className="jr-seen" aria-label={t("journey.visited")}> ✓</span>}
+                </span>
                 <small>
                   {d.blocked === "level" ? (
                     <T k="journey.lockedLevel" vars={{ level: d.level }} />

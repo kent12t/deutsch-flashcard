@@ -26,7 +26,7 @@ There is no fail state. Arriving after day 80 still ends the story, just with a 
 | Step | What happens | Learning it carries |
 |---|---|---|
 | **Episode** | A short branching scene in the city: order at a bakery, ask for a platform, read a menu, help a stranger. You choose what to say. | Dialogue comprehension, picking the right phrasing, reading texts in context |
-| **Items** | Documents you pick up: a menu, a ticket, a station announcement, a newspaper clipping, song lyrics, a letter, a sign. Each one is something to read or hear, and the scene asks about it. They go in your suitcase (*Koffer*). | Reading and listening to "authentic" texts. They are written for the game, not real. |
+| **Items** | Documents you pick up: a receipt, a menu, a ticket, a station announcement, a newspaper clipping, song lyrics, a letter, a sign. Each one is something to read or hear, and the scene asks about it. They go in your suitcase (*Koffer*). | Reading and listening to "authentic" texts. They are written for the game, not real. |
 | **Postcard** | Write home by assembling sentences from tiles, slot by slot. The card fills a gap in Hedda's album. | Sentence building, word order, tense |
 | **Stamp** | On your first arrival in a city, your passport gets an ink stamp with the city and the journey day. | Reward and collection |
 | **Departures board** | Pick a connection. Each leg has a train type, a cost in days and a price. | Reading timetable German |
@@ -74,6 +74,11 @@ These are the mode's visual language: physical paper things lying on the app's n
 - **Passport (Reisepass).** One page per country. A stamp per city: shape and ink colour per country (round for Germany, oval for Austria, rectangular for Switzerland), city name, "Tag 12", a fixed small tilt per stamp, seeded so it never changes.
 - **Postcards.** The front is a painting of the city (see *Painted scenery*); the back is your message and Hedda's address. The collection view is Hedda's album with your cards filling the gaps.
 - **Suitcase (Koffer).** Items you have read, to reread any time.
+
+### Type
+
+- The app's own type (Bricolage Grotesque, Figtree) for everything, including stamps, postcards and letters.
+- **Helix Mono** (SIL OFL 1.1, self-hosted and subset to Latin in `public/fonts/helix-mono/`, about 9 KB per weight) only for things a machine printed: receipts, tickets, the departures board and prices on menus. Telegrams will use it too. Never for body text, headings or anything handwritten.
 
 ### Painted scenery
 
@@ -143,7 +148,7 @@ Episodes live in `src/data/journey/`. A scene is a list of nodes:
 | `{ postcard: { to, slots: [[options…], …] } }` | Write the city's postcard by choosing one phrase per slot |
 | `{ go: "scene" }` | Jump to another scene |
 
-Items live in `src/data/journey/items.js` as `{ id, kind, title, from?, lines: [{ de, en, price? }] }`, where `kind` is `menu`, `ticket`, `announcement`, `newspaper`, `lyrics`, `letter` or `sign`. Tests in `src/data/journey/journey.test.js` check that every jump, item and city reference resolves, that wrong options explain themselves, and that every path through an episode ends in exactly one postcard.
+Items live in `src/data/journey/items.js` as `{ id, kind, title, from?, lines: [{ de, en, price?, total? }] }`, where `kind` is `receipt`, `menu`, `ticket`, `announcement`, `newspaper`, `lyrics`, `letter` or `sign`. Tests in `src/data/journey/journey.test.js` check that every jump, item and city reference resolves, that wrong options explain themselves, and that every path through an episode ends in exactly one postcard.
 
 ### Writing an episode
 

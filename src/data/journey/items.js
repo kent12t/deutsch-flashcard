@@ -1,6 +1,6 @@
 // Things you pick up on the journey. They are written for the game, not real.
-// kind: menu | ticket | announcement | newspaper | lyrics | letter | sign
-// lines: [{ de, en, price? }]. An announcement is meant to be heard first (its lines speak).
+// kind: receipt | menu | ticket | announcement | newspaper | lyrics | letter | sign
+// lines: [{ de, en, price?, total? }]. A receipt's `total` line gets a rule above it. An announcement is meant to be heard first (its lines speak).
 
 export const ITEMS = {
   "hedda-letter": {
@@ -37,6 +37,18 @@ export const ITEMS = {
       { de: "Cola", en: "cola", price: "2,20" },
     ],
   },
+  "berlin-bon": {
+    kind: "receipt",
+    title: "Imbiss am Alex",
+    from: "Vielen Dank und guten Appetit!",
+    lines: [
+      { de: "1 × Currywurst m. Pommes", en: "1 × currywurst with chips", price: "5,90" },
+      { de: "Summe", en: "Total", price: "5,90", total: true },
+      { de: "Gegeben bar", en: "Paid in cash", price: "10,00" },
+      { de: "Zurück", en: "Change", price: "4,10" },
+      { de: "inkl. 7 % MwSt.", en: "including 7% VAT", price: "0,39" },
+    ],
+  },
   "hamburg-photo": {
     kind: "letter",
     title: "The back of an old photo",
@@ -68,6 +80,30 @@ export const ITEMS = {
       { de: "Leipziger Lerche", en: "Leipzig almond pastry", price: "3,20" },
       { de: "Bienenstich", en: "bee sting cake (almonds, cream)", price: "3,80" },
       { de: "Käsekuchen", en: "cheesecake", price: "3,60" },
+    ],
+  },
+  "leipzig-bill": {
+    kind: "receipt",
+    title: "Café Lindner",
+    from: "Tisch 4 · Es bediente Sie: Herr Petzold",
+    lines: [
+      { de: "1 × Kaffee", en: "1 × coffee", price: "2,90" },
+      { de: "1 × Leipziger Lerche", en: "1 × Leipzig almond pastry", price: "3,20" },
+      { de: "Summe", en: "Total", price: "6,10", total: true },
+      { de: "inkl. MwSt.", en: "VAT included" },
+    ],
+  },
+  "leipzig-bill-two": {
+    kind: "receipt",
+    title: "Café Lindner",
+    from: "Tisch 4 · Es bediente Sie: Herr Petzold",
+    lines: [
+      { de: "1 × Kaffee", en: "1 × coffee", price: "2,90" },
+      { de: "1 × Leipziger Lerche", en: "1 × Leipzig almond pastry", price: "3,20" },
+      { de: "1 × Tee", en: "1 × tea", price: "2,50" },
+      { de: "1 × Käsekuchen", en: "1 × cheesecake", price: "3,60" },
+      { de: "Summe", en: "Total", price: "12,20", total: true },
+      { de: "inkl. MwSt.", en: "VAT included" },
     ],
   },
   "leipzig-song": {

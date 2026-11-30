@@ -20,7 +20,7 @@ export default {
         choose: [
           { de: "Einen Kaffee, bitte.", en: "A coffee, please.", ok: true },
           { de: "Ein Kaffee, bitte.", en: "A coffee, please.", ok: false, why: "Ordering, the drink is the object: der Kaffee → einen Kaffee." },
-          { de: "Einen Tee, bitte.", en: "A tea, please.", ok: true },
+          { de: "Einen Kaffee mit Milch, bitte.", en: "A coffee with milk, please.", ok: true },
         ],
       },
       { who: "Herr Petzold", de: "Und zu essen?", en: "And to eat?" },
@@ -40,13 +40,32 @@ export default {
       { ask: { q: "What does \"zusammen oder getrennt\" mean?", o: ["Together or separately", "Cash or card", "Here or to go"], a: 0 } },
       {
         choose: [
-          { de: "Zusammen, bitte. Ich lade Herrn Wolff ein.", en: "Together, please. I'm treating Mr Wolff.", effect: { money: -12 }, note: "You pay for two", go: "treat" },
-          { de: "Getrennt, bitte.", en: "Separately, please.", effect: { money: -7 }, note: "You pay for your coffee and cake", go: "card" },
+          { de: "Zusammen, bitte. Ich lade Herrn Wolff ein.", en: "Together, please. I'm treating Mr Wolff.", go: "treat" },
+          { de: "Getrennt, bitte.", en: "Separately, please.", go: "separate" },
         ],
       },
     ],
     treat: [
       { who: "Herr Wolff", de: "Danke! Dann bekommen Sie einen Tipp von mir: Der Nachtzug nach München ist billig.", en: "Thanks! Then here's a tip from me: the night train to Munich is cheap." },
+      { item: "leipzig-bill-two" },
+      { who: "Herr Petzold", de: "Das macht 12,20 Euro.", en: "That's €12.20." },
+      {
+        choose: [
+          { de: "13 Euro, bitte. Stimmt so.", en: "13 euros, please. Keep the change.", ok: true, effect: { money: -13 }, note: "You pay for two and round up" },
+          { de: "Hier sind 13 Euro.", en: "Here are 13 euros.", ok: false, why: "He starts counting out 80 cents change. To tip, say what you want to pay in total (\"13, bitte\") or \"Stimmt so\" (keep the change).", effect: { money: -13 }, note: "You leave the change as a tip anyway" },
+        ],
+      },
+      { go: "card" },
+    ],
+    separate: [
+      { item: "leipzig-bill" },
+      { who: "Herr Petzold", de: "Das macht 6,10 Euro.", en: "That's €6.10." },
+      {
+        choose: [
+          { de: "Sieben, bitte.", en: "Seven, please.", ok: true, effect: { money: -7 }, note: "You pay and round up" },
+          { de: "Hier sind sieben Euro.", en: "Here are seven euros.", ok: false, why: "He starts counting out 90 cents change. To tip, say what you want to pay in total (\"Sieben, bitte\") or \"Stimmt so\" (keep the change).", effect: { money: -7 }, note: "You leave the change as a tip anyway" },
+        ],
+      },
       { go: "card" },
     ],
     card: [

@@ -176,7 +176,7 @@ export function Ticket({ from, to, train, price, day }) {
   );
 }
 
-const KIND_DE = { menu: "Speisekarte", ticket: "Fahrkarte", announcement: "Durchsage", newspaper: "Zeitung", lyrics: "Liedtext", letter: "Brief", sign: "Schild" };
+const KIND_DE = { receipt: "Kassenbon", menu: "Speisekarte", ticket: "Fahrkarte", announcement: "Durchsage", newspaper: "Zeitung", lyrics: "Liedtext", letter: "Brief", sign: "Schild" };
 
 /** One of the documents from the suitcase. Tap a line for English. An announcement is heard before it is read. */
 export function ItemDoc({ item }) {
@@ -207,7 +207,7 @@ export function ItemDoc({ item }) {
       {heard ? (
         <ul className="doc-lines">
           {item.lines.map((l, i) => (
-            <li key={i}>
+            <li key={i} className={l.total ? "doc-total" : undefined}>
               <button type="button" className="doc-line" onClick={() => toggle(i)} aria-expanded={open.has(i)}>
                 <span className="doc-de">{l.de}</span>
                 {l.price && <span className="doc-price">{l.price} €</span>}
@@ -221,7 +221,7 @@ export function ItemDoc({ item }) {
           <T k="journey.showText" />
         </button>
       )}
-      {item.from && <footer className="doc-from">— {item.from}</footer>}
+      {item.from && <footer className="doc-from">{item.kind === "receipt" ? item.from : `— ${item.from}`}</footer>}
       <p className="doc-hint muted small">{t("journey.tapLine")}</p>
     </article>
   );

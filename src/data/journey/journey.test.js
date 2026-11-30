@@ -48,7 +48,7 @@ describe("route", () => {
 describe("items", () => {
   for (const [id, it_] of Object.entries(ITEMS)) {
     it(`${id} is well formed`, () => {
-      expect(["menu", "ticket", "announcement", "newspaper", "lyrics", "letter", "sign"]).toContain(it_.kind);
+      expect(["receipt", "menu", "ticket", "announcement", "newspaper", "lyrics", "letter", "sign"]).toContain(it_.kind);
       expect(it_.title?.trim()).toBeTruthy();
       expect(it_.lines.length).toBeGreaterThan(0);
       it_.lines.forEach((l) => {

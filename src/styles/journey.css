@@ -1,7 +1,13 @@
 /* ── Die Reise ───────────────────────────────────────────────────────
    Paper objects lie on the app's normal page: only the object has paper, edge and shadow.
    Paper stays paper in the dark theme, dimmed as if the lamp were low. */
+/* Helix Mono (SIL OFL 1.1, public/fonts/helix-mono/OFL.txt), subset to Latin.
+   Only for machine-printed things: tickets, receipts, the departures board, prices. Never body text or headings. */
+@font-face { font-family: "Helix Mono"; src: url("/fonts/helix-mono/helix-mono-regular.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Helix Mono"; src: url("/fonts/helix-mono/helix-mono-semibold.woff2") format("woff2"); font-weight: 600 800; font-display: swap; }
+
 :root {
+  --mono: "Helix Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
   --paper: #fffcf5;
   --paper-2: #f3ecdc;
   --paper-ink: #2a2620;
@@ -120,21 +126,21 @@
 @media (min-width: 720px) { .jr-card-pair { grid-template-columns: 1fr 1fr; align-items: center; } }
 
 /* ticket */
-.ticket { background: var(--paper); color: var(--paper-ink); border-radius: 8px; box-shadow: var(--paper-shadow); padding: 12px 16px; position: relative; border-left: 10px solid var(--die);
+.ticket { font-family: var(--mono); background: var(--paper); color: var(--paper-ink); border-radius: 8px; box-shadow: var(--paper-shadow); padding: 12px 16px; position: relative; border-left: 10px solid var(--die);
   -webkit-mask: radial-gradient(circle 7px at 100% 50%, transparent 98%, #000) ; mask: radial-gradient(circle 7px at 100% 50%, transparent 98%, #000); }
 .ticket-top { display: flex; justify-content: space-between; font-size: 0.75rem; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; color: var(--paper-muted); }
 .ticket-train { color: var(--paper-ink); border: 2px solid currentColor; padding: 0 6px; border-radius: 4px; }
 .ticket-route { display: flex; align-items: center; gap: 12px; margin: 10px 0; }
 .ticket-route small { display: block; font-size: 0.7rem; color: var(--paper-muted); }
-.ticket-route b { font-family: var(--display); font-size: 1.35rem; }
+.ticket-route b { font-size: 1.25rem; font-weight: 600; letter-spacing: -0.02em; }
 .ticket-arrow { font-size: 1.4rem; color: var(--paper-muted); }
 .ticket-foot { display: flex; justify-content: space-between; gap: 8px; border-top: 1.5px dashed var(--paper-edge); padding-top: 8px; font-size: 0.85rem; }
 .jr-buy { display: grid; gap: 12px; }
 .jr-buy p { margin: 0; }
 
 /* departures board */
-.jr-board { background: var(--board); border-radius: var(--radius-sm); padding: 6px; display: grid; gap: 2px; font-variant-numeric: tabular-nums; }
-.jr-row { display: grid; grid-template-columns: 3.4em 3.4em 1fr auto; gap: 10px; align-items: center; padding: 10px; border: 0; border-radius: 8px; background: transparent; color: var(--board-ink); font: inherit; text-align: left; cursor: pointer; }
+.jr-board { font-family: var(--mono); background: var(--board); border-radius: var(--radius-sm); padding: 6px; display: grid; gap: 2px; font-variant-numeric: tabular-nums; }
+.jr-row { display: grid; grid-template-columns: 3.2em 3.6em 1fr auto; gap: 10px; align-items: center; padding: 10px; border: 0; border-radius: 8px; background: transparent; color: var(--board-ink); font: inherit; text-align: left; cursor: pointer; }
 .jr-row:not(.jr-row-head):hover:not(:disabled), .jr-row:focus-visible { background: rgba(255, 255, 255, 0.07); }
 .jr-row-head { color: var(--board-dim); font-size: 0.7rem; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; cursor: default; padding-bottom: 4px; }
 .jr-time { font-weight: 700; }
@@ -159,7 +165,7 @@
 .doc-line:focus-visible { outline: 2px solid var(--der); outline-offset: 2px; border-radius: 4px; }
 .doc-de { flex: 1; }
 .doc-en { width: 100%; color: var(--paper-muted); font-size: 0.88rem; font-style: italic; }
-.doc-price { font-weight: 700; font-variant-numeric: tabular-nums; }
+.doc-price { font-family: var(--mono); font-weight: 600; font-size: 0.92em; }
 .doc-from { text-align: right; font-weight: 700; margin-top: 6px; }
 .doc-hint { margin: 8px 0 0; color: var(--paper-muted) !important; }
 .doc-menu .doc-head { text-align: center; border-bottom: 1.5px solid var(--paper-edge); padding-bottom: 8px; }
@@ -171,6 +177,21 @@
 .doc-sign { background: #1f3b73; color: #fff; border-radius: 8px; }
 .doc-sign .doc-kind, .doc-sign .doc-en, .doc-sign .doc-hint { color: #b9c7e6 !important; }
 .doc-sign .doc-title { color: #fff; }
+/* receipt: a narrow till slip, all in Helix Mono, torn along the bottom */
+.doc-receipt {
+  font-family: var(--mono); max-width: 300px; margin: 4px auto; border-radius: 2px; padding-bottom: 22px;
+  -webkit-mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / 14px 100%;
+  mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / 14px 100%;
+}
+.doc-receipt .doc-head { text-align: center; border-bottom: 1.5px dashed var(--paper-edge); padding-bottom: 8px; }
+.doc-receipt .doc-title { font-family: var(--mono); font-size: 1.05rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; }
+.doc-receipt .doc-line { font-size: 0.88rem; padding: 1px 0; }
+.doc-receipt .doc-lines { gap: 0; }
+.doc-receipt .doc-total { border-top: 1.5px dashed var(--paper-edge); margin-top: 4px; padding-top: 6px; }
+.doc-receipt .doc-total .doc-de, .doc-receipt .doc-total .doc-price { font-weight: 600; font-size: 1rem; }
+.doc-receipt .doc-en { font-family: var(--font); }
+.doc-receipt .doc-from { text-align: center; font-weight: 400; font-size: 0.8rem; }
+.doc-receipt .doc-hint { font-family: var(--font); text-align: center; }
 .doc-announcement { border-left: 6px solid var(--der); }
 .doc-listen, .doc-reveal { display: inline-flex; align-items: center; gap: 6px; border: 2px solid var(--paper-edge); background: var(--paper-2); color: var(--paper-ink); border-radius: 999px; padding: 6px 14px; font: inherit; font-weight: 700; cursor: pointer; margin-bottom: 8px; }
 .doc-reveal { background: transparent; }
