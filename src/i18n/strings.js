@@ -509,6 +509,7 @@ export const STRINGS = {
   "journey.map.locked": S("locked, from {level}", "gesperrt, ab {level}"),
   "journey.map.lockedKey": S("locked", "gesperrt"),
   "journey.mapOpen": S("open departures", "Abfahrten öffnen"),
+  "journey.mapRouteKey": S("your route", "deine Route"),
   "journey.mapRoute": S("Your route so far", "Deine Route bisher"),
   "journey.boardOnly": S("Trains to {city}", "Züge nach {city}"),
   "journey.boardAll": S("Show all departures", "Alle Abfahrten zeigen"),
