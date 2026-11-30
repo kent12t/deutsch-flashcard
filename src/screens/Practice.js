@@ -111,6 +111,15 @@ export default function Practice() {
           {weak.length > 0 && <Icon name="chevron" />}
         </button>
 
+        <button className="action-row card" onClick={app.openNotebook}>
+          <span className="action-icon">📓</span>
+          <span>
+            <b><T k="notebook.title" /></b>
+            <small><T k={s.mistakes?.length ? "notebook.entrySub" : "notebook.entryEmpty"} vars={{ n: s.mistakes?.length || 0 }} /></small>
+          </span>
+          <Icon name="chevron" />
+        </button>
+
         <div className="card">
           <div className="card-head">
             <h3>🎲 <T k="practice.mixed" /></h3>

@@ -8,6 +8,8 @@ import { STORIES } from "../data/stories";
 import { learnSession, practiceSession } from "../lib/questions";
 import { displayDe } from "../lib/words";
 import { play } from "../lib/fx";
+import { InkStamp } from "../components/paper";
+import { CITIES as JOURNEY_CITIES } from "../data/journey/route";
 import { T, useT, t as tr } from "../lib/i18n";
 
 export function unitProgress(unit, words, progress, grammar, stories = {}) {
@@ -46,6 +48,22 @@ export function useCurrentUnit() {
 }
 
 const CITY = { A1: "Berlin", A2: "Wien", B1: "Zürich" };
+
+/** Entry to Die Reise: where you are and what day it is, or an invitation to start. */
+function JourneyCard() {
+  const { openJourney } = useApp();
+  const j = useStore((s) => s.journey);
+  return (
+    <button className="hm-journey card" onClick={openJourney}>
+      {j ? <InkStamp city={j.city} day={j.stamps.find((x) => x.city === j.city)?.day ?? j.day} size={58} /> : <span className="hm-journey-icon" aria-hidden="true">🧳</span>}
+      <span className="hm-journey-text">
+        <span className="eyebrow"><T k="journey.title" /></span>
+        <b>{j ? <T k="journey.homeWhere" vars={{ city: JOURNEY_CITIES[j.city].de, d: j.day }} /> : <T k="journey.homeStart" />}</b>
+      </span>
+      <Icon name="chevron" size={18} />
+    </button>
+  );
+}
 
 /** Simple skyline silhouettes (currentColor), one landmark set per city. */
 function Skyline({ city }) {
@@ -169,6 +187,8 @@ export default function Home() {
           )}
         </div>
       </section>
+
+      <JourneyCard />
 
       <section className={`hm-quests ${questsOpen ? "open" : ""}`}>
         <button className="hm-quests-bar" onClick={() => setQuestsOpen((o) => !o)} aria-expanded={questsOpen}>

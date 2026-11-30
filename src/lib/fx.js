@@ -18,7 +18,60 @@ function tone(freq, start, dur, type = "sine", gain = 0.12) {
   o.stop(t + dur + 0.02);
 }
 
+// ── Journey foley (docs/journey.md, "Sound design"): paper, ink and rail, all synthesised ──
+let noiseBuf;
+function noise(start, dur, { freq = 1200, q = 1, gain = 0.2, sweepTo } = {}) {
+  ctx = ctx || new (window.AudioContext || window.webkitAudioContext)();
+  if (!noiseBuf) {
+    noiseBuf = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
+    const d = noiseBuf.getChannelData(0);
+    for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  }
+  const src = ctx.createBufferSource();
+  src.buffer = noiseBuf;
+  const f = ctx.createBiquadFilter();
+  f.type = "bandpass";
+  f.Q.value = q;
+  const g = ctx.createGain();
+  const t = ctx.currentTime + start;
+  f.frequency.setValueAtTime(freq, t);
+  if (sweepTo) f.frequency.exponentialRampToValueAtTime(sweepTo, t + dur);
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.exponentialRampToValueAtTime(gain, t + Math.min(0.01, dur / 4));
+  g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  src.connect(f).connect(g).connect(ctx.destination);
+  src.start(t);
+  src.stop(t + dur + 0.02);
+}
+/** A pitch drop: the body of a thump. */
+function drop(start, dur, from, to, gain) {
+  ctx = ctx || new (window.AudioContext || window.webkitAudioContext)();
+  const o = ctx.createOscillator();
+  const g = ctx.createGain();
+  const t = ctx.currentTime + start;
+  o.frequency.setValueAtTime(from, t);
+  o.frequency.exponentialRampToValueAtTime(to, t + dur);
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.exponentialRampToValueAtTime(gain, t + 0.005);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  o.connect(g).connect(ctx.destination);
+  o.start(t);
+  o.stop(t + dur + 0.02);
+}
+/** A bell: a fundamental plus an inharmonic partial with a long decay. */
+function bell(freq, start, gain = 0.09) {
+  tone(freq, start, 1.6, "sine", gain);
+  tone(freq * 2.76, start, 0.7, "sine", gain * 0.35);
+  tone(freq * 5.4, start, 0.25, "sine", gain * 0.12);
+}
+
 const SOUNDS = {
+  stamp: () => { drop(0, 0.16, 140, 55, 0.35); noise(0, 0.035, { freq: 2400, q: 0.8, gain: 0.25 }); },
+  paper: () => noise(0, 0.2, { freq: 900, sweepTo: 3200, q: 0.6, gain: 0.08 }),
+  ticket: () => { noise(0, 0.03, { freq: 3500, q: 2, gain: 0.2 }); noise(0.09, 0.03, { freq: 3000, q: 2, gain: 0.2 }); },
+  gong: () => { bell(659, 0); bell(523, 0.42); },
+  horn: () => { tone(220, 0, 0.55, "sawtooth", 0.035); tone(277, 0, 0.55, "sawtooth", 0.03); },
+  postcard: () => { SOUNDS.paper(); setTimeout(() => SOUNDS.stamp(), 260); },
   correct: () => { tone(660, 0, 0.12, "triangle"); tone(990, 0.08, 0.18, "triangle"); },
   combo: () => { tone(660, 0, 0.1, "triangle"); tone(880, 0.07, 0.1, "triangle"); tone(1320, 0.14, 0.2, "triangle"); },
   wrong: () => { tone(200, 0, 0.18, "sawtooth", 0.06); tone(150, 0.1, 0.22, "sawtooth", 0.06); },

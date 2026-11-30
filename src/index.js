@@ -6,6 +6,7 @@ import UpdateToast from "./components/UpdateToast";
 import "./styles.css";
 import "./styles/home.css";
 import "./styles/layout.css";
+import "./styles/journey.css";
 import { startSync } from "./lib/sync";
 
 startSync();

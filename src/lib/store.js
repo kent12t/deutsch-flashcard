@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from "react";
+import { newJourney } from "./journey";
 
 const KEY = "deutsch-flashcard:v2";
 const DAY = 86400000;
@@ -24,6 +25,8 @@ const initial = () => ({
   games: { blitz: 0, match: 0, gym: 0 },
   achievements: {},
   custom: [],
+  journey: null, // Die Reise, see lib/journey.js and docs/journey.md
+  mistakes: [], // mistake diary entries, newest first, see lib/mistakes.js
   stats: { sessions: 0, perfect: 0, maxCombo: 0, answered: 0, correct: 0 },
   settings: { sound: true, autoSpeak: true, theme: "system", rate: 0.9, strictPlural: false, speaking: true, uiLang: "auto" },
 });
@@ -320,6 +323,17 @@ export function claimQuest(id) {
     s.xp += 15;
     d.xp += 15;
   });
+}
+
+/** Change the journey (starting one if needed). `fn(journey, state)` mutates the draft; its return value is passed back. */
+export function updateJourney(fn) {
+  let out;
+  setState((s) => {
+    if (!s.journey) s.journey = newJourney();
+    out = fn(s.journey, s);
+    s.journey.updatedAt = Date.now();
+  });
+  return out;
 }
 
 export function resetAll() {

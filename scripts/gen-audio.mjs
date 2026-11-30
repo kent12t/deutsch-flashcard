@@ -4,6 +4,8 @@ import fs from "node:fs";
 import path from "node:path";
 import { buildWords, displayDe } from "../src/lib/words.js";
 import { GRAMMAR } from "../src/data/grammar.js";
+import { STORIES } from "../src/data/stories/index.js";
+import { EPISODES, ITEMS } from "../src/data/journey/index.js";
 import { audioKey, normalise } from "../src/lib/audiokey.js";
 
 const DIR = path.resolve("public/audio");
@@ -50,6 +52,10 @@ function collectTexts() {
     (w.sentences || []).forEach((s) => add(s[0]));
   }
   for (const g of GRAMMAR) for (const b of g.blocks || []) if (b.ex) b.ex.forEach((e) => add(e[0]));
+  for (const s of Object.values(STORIES)) s.lines.forEach((l) => add(l.de));
+  // Die Reise: dialogue lines, and each announcement as it is played (all lines in one clip)
+  for (const ep of Object.values(EPISODES)) for (const list of Object.values(ep.scenes)) list.forEach((n) => n.who && add(n.de));
+  for (const it of Object.values(ITEMS)) if (it.kind === "announcement") add(it.lines.map((l) => l.de).join(" "));
   return [...set];
 }
 

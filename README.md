@@ -13,6 +13,8 @@ Live: https://deutsch-flashcard.vercel.app/
 - **Smart review**: FSRS spaced repetition. Question types get harder as a word gets stronger, and der/die/das rule hints explain gender patterns and exceptions.
 - **Speaking**: "say it" and "read aloud" questions via the browser's speech recognition (Chrome, Edge, Android).
 - **Forgiving checking**: accepts `ae/oe/ue/ss`, wrong capitals and one-letter typos, and tells you what to fix.
+- **Die Reise (story mode)**: retrace great-aunt Hedda's 1974 rail journey from Berlin to Lake Constance in 80 days. Get by in German in each city, write her a postcard, collect passport stamps, and choose your trains; every ride is a practice session. Design and roadmap: [docs/journey.md](docs/journey.md).
+- **Mistake diary**: wrong answers are grouped into patterns (articles, plurals, spelling, word order…) with a drill for the words you miss most.
 - **Arcade**: Artikel-Blitz, Wort-Paare, Verb-Gym and Hör-Training.
 - **Gamification**: XP and levels, daily goal, streaks with freezes, daily quests, combos, achievements and an activity heatmap.
 - **Class decks**: paste your class word list (textbook formats like `der Tisch, -e – table`), practise it, and share it with classmates by link.
