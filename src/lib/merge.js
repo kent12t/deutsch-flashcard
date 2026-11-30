@@ -116,6 +116,10 @@ export function mergeStates(local, remote, { today: now = localToday() } = {}) {
     journeyLog.push(e);
   }
 
+  // Weekly timetables paid out: union by week, the earlier claim wins.
+  const weeks = { ...obj(remote.weeks) };
+  for (const [k, w] of Object.entries(obj(local.weeks))) weeks[k] = k in weeks && num(weeks[k].at) < num(w.at) ? weeks[k] : w;
+
   // Mistake log: union by time and word, newest first, same cap as the store.
   const mistakes = [];
   const mseen = new Set();
@@ -147,6 +151,8 @@ export function mergeStates(local, remote, { today: now = localToday() } = {}) {
     stats: maxFields(obj(local.stats), obj(remote.stats)),
     journey,
     journeyLog,
+    weeks,
+    fundCredit: Math.max(num(local.fundCredit), num(remote.fundCredit)),
     mistakes: mistakes.slice(0, MISTAKE_CAP),
     settings: remoteSettings ? { ...local.settings, ...remote.settings } : { ...remote.settings, ...local.settings },
   };

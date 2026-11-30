@@ -52,7 +52,12 @@ describe("string table", () => {
   it("covers every quest and achievement", () => {
     const quests = new Set();
     for (let d = 1; d <= 28; d++) questsFor(base(), `2025-03-${String(d).padStart(2, "0")}`).forEach((q) => quests.add(q.id));
-    for (const id of quests) expect(STRINGS[`quest.${id}`], id).toBeTruthy();
+    const journey = { ...base(), journey: {} };
+    for (let d = 1; d <= 28; d++) questsFor(journey, `2025-03-${String(d).padStart(2, "0")}`).forEach((q) => quests.add(q.id));
+    for (const id of quests) {
+      expect(STRINGS[`quest.${id}`], id).toBeTruthy();
+      expect(STRINGS[`tg.${id}`], id).toBeTruthy();
+    }
     for (const a of ACHIEVEMENTS) expect(STRINGS[`ach.${a.id}`], a.id).toBeTruthy();
     for (let i = 0; i < 8; i++) expect(STRINGS[`fb.praise${i}`]).toBeTruthy();
   });
