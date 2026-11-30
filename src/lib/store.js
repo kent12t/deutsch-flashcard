@@ -10,32 +10,34 @@ export const today = (d = new Date()) => {
 const daysBetween = (a, b) => Math.round((new Date(b) - new Date(a)) / DAY);
 
 const initial = () => ({
-  version: 2,
+  version: 3,
   createdAt: Date.now(),
   xp: 0,
   goal: 50,
+  onboarded: false,
+  startLevel: "A1",
   streak: { count: 0, best: 0, last: null, freezes: 1 },
   days: {}, // date → { xp, correct, answered, newWords, reviews, grammar, games, perfect, maxCombo, quests: [] }
-  words: {}, // key → { b: box 0-6, due, c, w, first, last }
+  words: {}, // key → FSRS card + counts, see recordWord
   grammar: {}, // id → { best, done, attempts }
+  stories: {}, // unitId → { done, best } (best = most questions answered correctly)
   games: { blitz: 0, match: 0, gym: 0 },
   achievements: {},
   custom: [],
   stats: { sessions: 0, perfect: 0, maxCombo: 0, answered: 0, correct: 0 },
-  settings: { sound: true, autoSpeak: true, theme: "system", rate: 0.9, strictPlural: false },
+  settings: { sound: true, autoSpeak: true, theme: "system", rate: 0.9, strictPlural: false, speaking: true, uiLang: "auto" },
 });
 
 function load() {
   try {
     const raw = localStorage.getItem(KEY);
-    if (raw) return { ...initial(), ...JSON.parse(raw) };
+    if (raw) return migrate({ ...initial(), ...JSON.parse(raw) });
   } catch {
     /* storage unavailable */
   }
   return initial();
 }
 
-let state = load();
 const listeners = new Set();
 const events = []; // UI events: level-ups, achievements, quests
 const eventListeners = new Set();
@@ -62,6 +64,19 @@ export function setState(fn) {
   listeners.forEach((l) => l());
 }
 
+/** Replace the whole state (cloud sync). Skips level-up/achievement events. */
+export function replaceState(next) {
+  state = { ...initial(), ...next };
+  persist();
+  listeners.forEach((l) => l());
+}
+
+/** Subscribe to state changes outside React. Returns an unsubscribe function. */
+export function subscribe(fn) {
+  listeners.add(fn);
+  return () => listeners.delete(fn);
+}
+
 export function useStore(selector = (s) => s) {
   return selector(useSyncExternalStore((cb) => (listeners.add(cb), () => listeners.delete(cb)), () => state));
 }
@@ -71,6 +86,8 @@ export function onEvent(fn) {
   while (events.length) fn(events.shift());
   return () => eventListeners.delete(fn);
 }
+/** Show a toast from anywhere. */
+export const toast = (icon, text) => emit({ type: "toast", icon, text });
 function emit(e) {
   if (eventListeners.size) eventListeners.forEach((l) => l(e));
   else events.push(e);
@@ -88,11 +105,11 @@ export function levelInfo(xp) {
 
 // ── Day bookkeeping & streak ────────────────────────────────────────────
 export function dayOf(s, d = today()) {
-  if (!s.days[d]) s.days[d] = { xp: 0, correct: 0, answered: 0, newWords: 0, reviews: 0, grammar: 0, games: 0, perfect: 0, maxCombo: 0, quests: [] };
+  if (!s.days[d]) s.days[d] = { xp: 0, correct: 0, answered: 0, newWords: 0, reviews: 0, grammar: 0, stories: 0, games: 0, perfect: 0, maxCombo: 0, quests: [] };
   return s.days[d];
 }
 
-function touchStreak(s) {
+export function touchStreak(s) {
   const t = today();
   const st = s.streak;
   if (st.last === t) return;
@@ -127,27 +144,104 @@ export function addXP(s, n) {
   dayOf(s).xp += n;
 }
 
-// ── Spaced repetition (Leitner boxes) ───────────────────────────────────
-const INTERVALS = [0, 1, 2, 4, 8, 16, 35]; // days per box
-export const MASTERED_BOX = 4;
+// ── Spaced repetition (FSRS-5) ──────────────────────────────────────────
+// Per-word card fields on s.words[key]:
+//   s stability (days), d difficulty 1-10, n reps, l lapses, st state (0 New, 1 Learning, 2 Review, 3 Relearning),
+//   due, last (ms), c/w correct/wrong counts, first, and a derived b (0-6) from stability for the UI.
+const W = [0.40255, 1.18385, 3.173, 15.69105, 7.1949, 0.5345, 1.4604, 0.0046, 1.54575, 0.1192, 1.01925, 1.9395, 0.11, 0.29605, 2.2698, 0.2315, 2.9898, 0.51655, 0.6621];
+const DECAY = -0.5;
+const FACTOR = 19 / 81; // retention is 0.9 at t = S
+const AGAIN_DELAY = 10 * 60000; // a miss comes back in 10 minutes
+const SOFT_MAX_S = 4; // recognition alone can't push stability past ~4 days
+const STRENGTH_STEPS = [0, 1, 3, 7, 14, 30, 60]; // stability (days) → b
+const clamp = (x, lo, hi) => Math.min(hi, Math.max(lo, x));
+const initD = (g) => W[4] - Math.exp(W[5] * (g - 1)) + 1;
+const retrievability = (t, S) => Math.pow(1 + (FACTOR * t) / S, DECAY);
 
-export function recordWord(s, key, correct, { soft = false } = {}) {
+export const strengthOf = (S) => {
+  let b = 0;
+  STRENGTH_STEPS.forEach((m, i) => {
+    if (S >= m && S > 0) b = i;
+  });
+  return b;
+};
+export const MASTERED_BOX = 4; // stability >= 14 days
+
+// Seed migrated Leitner records at the stability that maps back to the same box, so nobody loses mastery.
+
+/** Upgrade a pre-FSRS record (Leitner box `b`) in place. */
+function migrateWord(w) {
+  if (w.s !== undefined) return w;
+  const b = w.b || 0;
+  w.s = STRENGTH_STEPS[b] || 0;
+  w.d = 5;
+  w.n = (w.c || 0) + (w.w || 0);
+  w.l = w.w || 0;
+  w.st = b === 0 ? 0 : 2;
+  w.due = w.due ?? Date.now();
+  w.b = strengthOf(w.s);
+  return w;
+}
+
+export function migrate(st) {
+  if ((st.version || 2) < 3) {
+    Object.values(st.words || {}).forEach(migrateWord);
+    st.version = 3;
+  }
+  return st;
+}
+
+/** g: 1 Again, 2 Hard, 3 Good, 4 Easy. Updates stability and difficulty. */
+function schedule(w, g, now) {
+  if (w.st === 0 || !w.s) {
+    w.s = W[g - 1];
+    w.d = clamp(initD(g), 1, 10);
+  } else {
+    const t = Math.max(0, (now - w.last) / DAY);
+    const r = retrievability(t, w.s);
+    const d1 = w.d - W[6] * (g - 3);
+    w.d = clamp(W[7] * initD(4) + (1 - W[7]) * d1, 1, 10);
+    if (g === 1) {
+      w.s = Math.min(w.s, W[11] * Math.pow(w.d, -W[12]) * (Math.pow(w.s + 1, W[13]) - 1) * Math.exp((1 - r) * W[14]));
+    } else if (t < 1) {
+      w.s *= Math.exp(W[17] * (g - 3 + W[18])); // same-day review
+    } else {
+      const grow = Math.exp(W[8]) * (11 - w.d) * Math.pow(w.s, -W[9]) * (Math.exp((1 - r) * W[10]) - 1);
+      w.s *= 1 + grow * (g === 2 ? W[15] : 1) * (g === 4 ? W[16] : 1);
+    }
+  }
+  w.s = Math.max(0.01, w.s);
+}
+
+export function recordWord(s, key, correct, { soft = false, note = false, fast = false } = {}) {
   const now = Date.now();
   let w = s.words[key];
   const isNew = !w;
-  if (!w) w = s.words[key] = { b: 0, due: now, c: 0, w: 0, first: now, last: now };
+  if (!w) w = s.words[key] = { b: 0, s: 0, d: 5, n: 0, l: 0, st: 0, due: now, c: 0, w: 0, first: now, last: now };
+  migrateWord(w);
+  const g = !correct ? 1 : note ? 2 : soft ? 3 : fast ? 4 : 3;
+  const prevS = w.s;
+  const wasNew = w.st === 0;
+  schedule(w, g, now);
+  w.n++;
   if (correct) {
     w.c++;
-    if (!soft || w.b === 0) w.b = Math.min(6, w.b + 1);
+    if (soft) w.s = Math.min(w.s, Math.max(prevS, SOFT_MAX_S));
+    w.st = 2;
+    w.due = now + Math.max(1, Math.round(w.s)) * DAY;
   } else {
     w.w++;
-    w.b = Math.max(0, Math.min(1, w.b - 2));
+    if (!wasNew) w.l++;
+    w.st = wasNew ? 1 : 3;
+    w.due = now + AGAIN_DELAY;
   }
+  w.b = strengthOf(w.s);
   w.last = now;
-  w.due = now + INTERVALS[w.b] * DAY - (w.b ? 3600000 : 0);
   if (isNew) dayOf(s).newWords++;
   return isNew;
 }
+
+let state = load(); // after the FSRS constants: load() migrates old saves
 
 export const isDue = (w, now = Date.now()) => w && w.due <= now;
 
@@ -236,10 +330,43 @@ export function resetAll() {
 
 export function importState(json) {
   const parsed = JSON.parse(json);
-  if (!parsed || parsed.version !== 2) throw new Error("Not a Deutsch Flashcard backup");
-  state = { ...initial(), ...parsed };
+  if (!parsed || ![2, 3].includes(parsed.version)) throw new Error("Not a Deutsch Flashcard backup");
+  state = migrate({ ...initial(), ...parsed });
   persist();
   listeners.forEach((l) => l());
 }
 
 export const stats = { learnedCount, masteredCount, grammarDone };
+
+// ── Custom decks ────────────────────────────────────────────────────────
+const deckName = (c) => c.deck || "My words";
+
+/** Add many custom words to a deck; words whose key already exists are skipped. Returns how many were added. */
+export function addCustomWords(words, deck = "My words") {
+  const have = new Set(state.custom.map((c) => `${c.art || ""}|${c.de}`.toLowerCase()));
+  const fresh = [];
+  for (const w of words) {
+    const k = `${w.art || ""}|${w.de}`.toLowerCase();
+    if (have.has(k)) continue;
+    have.add(k);
+    fresh.push({ ...w, deck, addedAt: Date.now() });
+  }
+  if (fresh.length) setState((s) => void s.custom.push(...fresh));
+  return fresh.length;
+}
+
+export function deleteDeck(deck) {
+  setState((s) => {
+    s.custom = s.custom.filter((c) => deckName(c) !== deck);
+  });
+}
+
+export function renameDeck(from, to) {
+  const name = to.trim();
+  if (!name) return;
+  setState((s) => {
+    s.custom.forEach((c) => {
+      if (deckName(c) === from) c.deck = name;
+    });
+  });
+}
