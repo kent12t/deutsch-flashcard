@@ -5,6 +5,10 @@ import leipzig from "./leipzig";
 import koeln from "./koeln";
 import frankfurt from "./frankfurt";
 import muenchen from "./muenchen";
+import salzburg from "./salzburg";
+import wien from "./wien";
+import innsbruck from "./innsbruck";
+import graz from "./graz";
 
 export { ITEMS } from "./items";
-export const EPISODES = Object.fromEntries([berlin, hamburg, leipzig, koeln, frankfurt, muenchen].map((e) => [e.city, e]));
+export const EPISODES = Object.fromEntries([berlin, hamburg, leipzig, koeln, frankfurt, muenchen, salzburg, wien, innsbruck, graz].map((e) => [e.city, e]));
