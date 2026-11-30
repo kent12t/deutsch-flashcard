@@ -9,6 +9,10 @@ import salzburg from "./salzburg";
 import wien from "./wien";
 import innsbruck from "./innsbruck";
 import graz from "./graz";
+import zuerich from "./zuerich";
+import basel from "./basel";
+import bern from "./bern";
+import luzern from "./luzern";
 
 export { ITEMS } from "./items";
-export const EPISODES = Object.fromEntries([berlin, hamburg, leipzig, koeln, frankfurt, muenchen, salzburg, wien, innsbruck, graz].map((e) => [e.city, e]));
+export const EPISODES = Object.fromEntries([berlin, hamburg, leipzig, koeln, frankfurt, muenchen, salzburg, wien, innsbruck, graz, zuerich, basel, bern, luzern].map((e) => [e.city, e]));
