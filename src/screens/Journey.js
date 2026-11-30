@@ -7,6 +7,7 @@ import { CITIES, COUNTRIES, TRAINS, DAYS, STAY_DAYS, FINISH } from "../data/jour
 import { EPISODES, ITEMS } from "../data/journey";
 import { departures, depart, arrive, cancelRide, work, applyEffect, addItem, finishEpisode, stranded, holds, recallCards, RIDE_PAY, WORK_PAY, WORK_QUESTIONS } from "../lib/journey";
 import WeekPlan from "../components/WeekPlan";
+import RouteMap from "../components/RouteMap";
 import { useStore, getState, weekFor, setState, updateJourney, startNewJourney, addXP, dayOf, isDue } from "../lib/store";
 import { logMistake } from "../lib/mistakes";
 import { practiceSession, shuffle } from "../lib/questions";
@@ -19,13 +20,14 @@ const XP_FINISH = 10;
 export default function Journey() {
   const journey = useStore((s) => s.journey);
   const [view, setView] = useState("hub"); // hub | episode | board | passport | album | suitcase
+  const [boardTo, setBoardTo] = useState(null); // a station picked on the map filters the board
   if (!journey) return <Intro />;
   if (view === "episode") return <Episode city={journey.city} onDone={() => setView("hub")} />;
-  if (view === "board") return <Board onBack={() => setView("hub")} />;
+  if (view === "board") return <Board to={boardTo} onAll={() => setBoardTo(null)} onBack={() => (setBoardTo(null), setView("hub"))} />;
   if (view === "passport") return <Passport onBack={() => setView("hub")} />;
   if (view === "album") return <Album onBack={() => setView("hub")} />;
   if (view === "suitcase") return <Suitcase onBack={() => setView("hub")} />;
-  return <Hub go={setView} />;
+  return <Hub go={(v) => (setBoardTo(null), setView(v))} pickTo={(city) => (setBoardTo(city), setView("board"))} />;
 }
 
 // ── Intro ────────────────────────────────────────────────────────────
@@ -58,7 +60,7 @@ function Intro() {
 }
 
 // ── Hub ──────────────────────────────────────────────────────────────
-function Hub({ go }) {
+function Hub({ go, pickTo }) {
   const { close } = useApp();
   const s = useStore();
   const j = s.journey;
@@ -147,6 +149,8 @@ function Hub({ go }) {
             )}
           </div>
         </section>
+
+        <RouteMap journey={j} level={level} onPick={pickTo} />
 
         <div className="jr-week"><WeekPlan week={weekFor(s)} /></div>
 
@@ -276,12 +280,13 @@ function useWork() {
 }
 
 // ── Departures board ────────────────────────────────────────────────
-function Board({ onBack }) {
+function Board({ onBack, to, onAll }) {
   const s = useStore();
   const j = s.journey;
   const t = useT();
   const level = useMemo(() => currentLevel(s), [s.words, s.grammar, s.stories, s.startLevel, s.custom]);
-  const legs = departures(j, level);
+  const all = departures(j, level);
+  const legs = to ? all.filter((d) => d.to === to) : all;
   const [pick, setPick] = useState(null);
   const startRide = useRide();
 
@@ -327,6 +332,11 @@ function Board({ onBack }) {
             </button>
           ))}
         </div>
+        {to && legs.length > 0 && (
+          <Button variant="ghost" block onClick={onAll}>
+            <T k="journey.boardAll" />
+          </Button>
+        )}
         <p className="muted small"><T k="journey.boardHint" vars={{ pay: RIDE_PAY }} /></p>
       </div>
       <Sheet open={!!pick} onClose={() => setPick(null)} title={pick ? t("journey.rideTitle", { train: TRAINS[pick.train].label, city: CITIES[pick.to].de }) : ""}>

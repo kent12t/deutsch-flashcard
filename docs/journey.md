@@ -75,6 +75,8 @@ These are the mode's visual language: physical paper things lying on the app's n
 - **Postcards.** The front is a painting of the city (see *Painted scenery*); the back is your message and Hedda's address. The collection view is Hedda's album with your cards filling the gaps.
 - **Suitcase (Koffer).** Items you have read, to reread any time.
 
+- **Route map.** `src/components/RouteMap.js`, shown in the journey hub: an inline SVG of the cities' real `lon`/`lat` (equirectangular, longitude scaled by cos 50°), the legs as dashed rail lines, the path taken (`journey.path`) over them in ink, and a hand-simplified coast and the two lakes (no map data). Stations are stamped when visited, ringed when current and dashed when locked by level. Reachable neighbours are buttons that open the departures board filtered to that city. The text alternative is the `aria-label` plus a "Your route so far" list.
+
 ### Type
 
 - The app's own type (Bricolage Grotesque, Figtree) for everything, including stamps, postcards and letters.
