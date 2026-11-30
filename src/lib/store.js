@@ -14,6 +14,8 @@ const initial = () => ({
   createdAt: Date.now(),
   xp: 0,
   goal: 50,
+  onboarded: false,
+  startLevel: "A1",
   streak: { count: 0, best: 0, last: null, freezes: 1 },
   days: {}, // date → { xp, correct, answered, newWords, reviews, grammar, games, perfect, maxCombo, quests: [] }
   words: {}, // key → FSRS card + counts, see recordWord

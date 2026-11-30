@@ -10,6 +10,7 @@ import Words from "./screens/Words";
 import Profile from "./screens/Profile";
 import Story from "./screens/Story";
 import Session from "./screens/Session";
+import Onboarding from "./screens/Onboarding";
 import DeckImport from "./screens/Decks";
 import { Blitz, Match, VerbGym } from "./screens/Games";
 
@@ -31,6 +32,7 @@ export default function App() {
   const [levelUp, setLevelUp] = useState(null);
   const custom = useStore((s) => s.custom);
   const theme = useStore((s) => s.settings.theme);
+  const needsOnboarding = useStore((s) => s.xp === 0 && !s.onboarded);
   const words = useMemo(() => buildWords(custom), [custom]);
 
   useEffect(() => {
@@ -95,6 +97,8 @@ export default function App() {
       <div className="app">
         {overlayEl ? (
           <div className="overlay">{overlayEl}</div>
+        ) : needsOnboarding ? (
+          <Onboarding />
         ) : (
           <>
             <TopBar />
