@@ -18,6 +18,9 @@ if (vv) {
   const update = () => {
     const kb = Math.max(0, Math.round(window.innerHeight - vv.height - vv.offsetTop));
     root.style.setProperty("--kb", `${kb}px`);
+    // iOS scrolls the visual viewport inside the layout viewport when the keyboard opens;
+    // offset top-sticky headers so they follow it.
+    root.style.setProperty("--vv-top", `${Math.max(0, Math.round(vv.offsetTop))}px`);
   };
   vv.addEventListener("resize", update);
   vv.addEventListener("scroll", update);

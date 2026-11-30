@@ -189,7 +189,7 @@ kbd { font-family: var(--font); }
 
 /* ── Top bar & tabs ─────────────────────────────────────────────────── */
 .topbar {
-  position: sticky; top: 0; z-index: 20;
+  position: sticky; top: var(--vv-top, 0px); z-index: 20;
   display: flex; justify-content: space-between; align-items: center;
   padding: 10px 16px; padding-top: calc(10px + env(safe-area-inset-top));
   background: color-mix(in srgb, var(--bg) 88%, transparent);
@@ -498,7 +498,7 @@ kbd { font-family: var(--font); }
 .stars .on { color: var(--gold); }
 .lesson-row.is-done { border-color: color-mix(in srgb, var(--ok) 40%, var(--line)); }
 .lesson { min-height: 100dvh; }
-.subheader { position: sticky; top: 0; z-index: 10; display: flex; align-items: center; gap: 8px; padding: 12px 8px; padding-top: calc(12px + env(safe-area-inset-top)); background: color-mix(in srgb, var(--bg) 90%, transparent); backdrop-filter: blur(10px); }
+.subheader { position: sticky; top: var(--vv-top, 0px); z-index: 10; display: flex; align-items: center; gap: 8px; padding: 12px 8px; padding-top: calc(12px + env(safe-area-inset-top)); background: color-mix(in srgb, var(--bg) 90%, transparent); backdrop-filter: blur(10px); }
 .subheader h1 { font-size: 1.1rem; flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .lesson-body { padding: 0 16px 16px; }
 .lesson-hero { display: flex; gap: 14px; align-items: center; }
