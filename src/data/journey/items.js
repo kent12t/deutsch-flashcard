@@ -125,6 +125,81 @@ export const ITEMS = {
       { de: "Zurück", en: "Change", price: "8,20" },
     ],
   },
+  "salzburg-programm": {
+    kind: "sign",
+    title: "Abendkonzert: Lieder und Klavier",
+    lines: [
+      { de: "Servus! Grüß Gott! Willkommen in Salzburg.", en: "Hi! Hello! Welcome to Salzburg. (\"Servus\" is informal, \"Grüß Gott\" is polite. Both are common in Austria.)" },
+      { de: "1. Mozart: Das Veilchen", en: "1. Mozart: The Violet" },
+      { de: "2. Schubert: Die Forelle", en: "2. Schubert: The Trout" },
+      { de: "Pause (20 Minuten)", en: "Break (20 minutes)" },
+      { de: "3. Volkslieder aus Salzburg", en: "3. Folk songs from Salzburg" },
+    ],
+  },
+  "salzburg-karte": {
+    kind: "ticket",
+    title: "Konzertkarte",
+    from: "Abendkonzert · Klavier und Gesang",
+    lines: [
+      { de: "Freitag, 19:30 Uhr · Einlass ab 19:00", en: "Friday, 19:30 · doors open at 19:00" },
+      { de: "Reihe 8 · Platz 12", en: "Row 8 · seat 12" },
+      { de: "Preis", en: "Price", price: "28,00" },
+      { de: "Bitte Handy ausschalten.", en: "Please switch off your phone." },
+    ],
+  },
+  "wien-karte": {
+    kind: "menu",
+    title: "Café Zentralblick",
+    lines: [
+      { de: "Melange", en: "coffee with steamed milk and a little foam", price: "4,90" },
+      { de: "Verlängerter", en: "a long, weaker black coffee", price: "4,20" },
+      { de: "Einspänner", en: "strong coffee with whipped cream, in a glass", price: "5,40" },
+      { de: "Sachertorte", en: "chocolate cake with apricot jam", price: "6,50" },
+      { de: "Apfelstrudel", en: "apple strudel, a pastry roll", price: "5,80" },
+      { de: "Ein Glas Wasser", en: "a glass of water", price: "gratis" },
+    ],
+  },
+  "innsbruck-radio": {
+    kind: "announcement",
+    title: "Wetterbericht im Radio",
+    lines: [
+      { de: "Guten Morgen, Tirol! Hier ist der Wetterbericht für heute, den zwölften Jänner.", en: "Good morning, Tyrol! Here is today's weather report, for the twelfth of January. (\"Jänner\" is the Austrian word for \"Januar\".)" },
+      { de: "Am Vormittag ist es sonnig, im Tal sind es acht Grad.", en: "In the morning it is sunny; in the valley it is eight degrees." },
+      { de: "Ab 15 Uhr kommen Wolken, und es schneit.", en: "From 3 pm clouds come in and it snows." },
+      { de: "Auf dem Berg ist es windig, minus sechs Grad. Bitte ziehen Sie warme Jacken an.", en: "On the mountain it is windy, minus six degrees. Please wear warm jackets." },
+    ],
+  },
+  "innsbruck-schild": {
+    kind: "sign",
+    title: "Seilbahn Hochblick",
+    lines: [
+      { de: "Fahrten bergauf: alle 20 Minuten", en: "Rides up: every 20 minutes" },
+      { de: "Letzte Fahrt bergab: 16:30", en: "Last ride down: 16:30" },
+      { de: "Bei Sturm kann die Bahn früher stoppen.", en: "In a storm the cable car may stop earlier." },
+      { de: "Bitte warme Kleidung mitnehmen.", en: "Please take warm clothing." },
+    ],
+  },
+  "graz-lebenslauf": {
+    kind: "letter",
+    title: "Lebenslauf",
+    from: "Milo Steiner",
+    lines: [
+      { de: "Name: Milo Steiner, geboren in Graz", en: "Name: Milo Steiner, born in Graz" },
+      { de: "Ausbildung: Informatik, 4. Semester", en: "Education: computer science, 4th semester" },
+      { de: "Praktikum: Softwarefirma, Juli bis August", en: "Internship: software company, July to August" },
+      { de: "Sprachen: Deutsch, Englisch, ein bisschen Italienisch", en: "Languages: German, English, a little Italian" },
+      { de: "Hobbys: Zug fahren, Chor", en: "Hobbies: train travel, choir" },
+    ],
+  },
+  "graz-markt": {
+    kind: "sign",
+    title: "Marktstand Steiner",
+    lines: [
+      { de: "Paradeiser: 2,90 € pro Kilo", en: "Tomatoes: €2.90 per kilo (\"Paradeiser\" is Austrian; in Germany: \"Tomaten\")" },
+      { de: "Erdäpfel: 1,80 € pro Kilo", en: "Potatoes: €1.80 per kilo (Austrian; in Germany: \"Kartoffeln\")" },
+      { de: "Marillen: 4,50 € pro Kilo", en: "Apricots: €4.50 per kilo (Austrian; in Germany: \"Aprikosen\")" },
+    ],
+  },
   "leipzig-menu": {
     kind: "menu",
     title: "Café Lindner",
