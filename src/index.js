@@ -10,6 +10,20 @@ import { startSync } from "./lib/sync";
 
 startSync();
 
+// iOS Safari doesn't resize the layout viewport for the keyboard, so bottom-pinned
+// UI ends up hidden behind it. Expose the covered height as --kb so CSS can lift it.
+const vv = window.visualViewport;
+if (vv) {
+  const root = document.documentElement;
+  const update = () => {
+    const kb = Math.max(0, Math.round(window.innerHeight - vv.height - vv.offsetTop));
+    root.style.setProperty("--kb", `${kb}px`);
+  };
+  vv.addEventListener("resize", update);
+  vv.addEventListener("scroll", update);
+  update();
+}
+
 const updateSW = registerSW({
   onNeedRefresh() {
     window.dispatchEvent(new CustomEvent("pwa-update", { detail: updateSW }));
