@@ -120,9 +120,13 @@ export function mergeStates(local, remote, { today: now = localToday() } = {}) {
   // Newer settingsUpdatedAt wins; local wins when either side lacks it.
   const lt = local.settingsUpdatedAt, rt = remote.settingsUpdatedAt;
   const remoteSettings = lt != null && rt != null && rt > lt;
+  // Newer profileUpdatedAt wins; ties and missing stamps go to local.
+  const remoteProfile = num(remote.profileUpdatedAt) > num(local.profileUpdatedAt);
   const out = {
     ...remote,
     ...local,
+    profile: (remoteProfile ? remote.profile : local.profile) ?? remote.profile ?? local.profile,
+    profileUpdatedAt: Math.max(num(local.profileUpdatedAt), num(remote.profileUpdatedAt)),
     xp,
     streak: mergeStreak(local, remote, days, now),
     days,

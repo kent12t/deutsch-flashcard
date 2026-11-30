@@ -25,18 +25,29 @@ const initial = () => ({
   games: { blitz: 0, match: 0, gym: 0 },
   achievements: {},
   custom: [],
+  profile: { name: "", avatar: null }, // avatar: small JPEG data URL
+  profileUpdatedAt: 0,
   journey: null, // Die Reise, see lib/journey.js and docs/journey.md
   mistakes: [], // mistake diary entries, newest first, see lib/mistakes.js
   stats: { sessions: 0, perfect: 0, maxCombo: 0, answered: 0, correct: 0 },
   settings: { sound: true, autoSpeak: true, theme: "system", rate: 0.9, strictPlural: false, speaking: true, uiLang: "auto" },
 });
 
+const BACKUP_KEY = `${KEY}:backup`; // copy taken just before reset / import
+const CORRUPT_KEY = `${KEY}:corrupt`; // unreadable save, kept instead of being overwritten
+
 function load() {
+  let raw = null;
   try {
-    const raw = localStorage.getItem(KEY);
+    raw = localStorage.getItem(KEY);
     if (raw) return migrate({ ...initial(), ...JSON.parse(raw) });
   } catch {
-    /* storage unavailable */
+    // Unparseable save: keep the raw text so the next persist() cannot destroy it.
+    try {
+      if (raw) localStorage.setItem(CORRUPT_KEY, raw);
+    } catch {
+      /* storage unavailable */
+    }
   }
   return initial();
 }
@@ -45,12 +56,67 @@ const listeners = new Set();
 const events = []; // UI events: level-ups, achievements, quests
 const eventListeners = new Set();
 
+let warnedSave = false;
 function persist() {
   try {
     localStorage.setItem(KEY, JSON.stringify(state));
+    warnedSave = false;
+  } catch {
+    if (!warnedSave) {
+      warnedSave = true;
+      emit({ type: "toast", icon: "⚠️", text: "Couldn't save progress on this device. Export a backup from Profile." });
+    }
+  }
+}
+
+/** Keep a copy of the current save so a reset or import can be undone. */
+function snapshot() {
+  try {
+    const raw = localStorage.getItem(KEY);
+    if (raw) localStorage.setItem(BACKUP_KEY, raw);
   } catch {
     /* ignore */
   }
+}
+
+export function hasBackup() {
+  try {
+    return !!localStorage.getItem(BACKUP_KEY);
+  } catch {
+    return false;
+  }
+}
+
+/** Put back the save taken before the last reset/import. Returns false if there is none. */
+export function restoreBackup() {
+  try {
+    const raw = localStorage.getItem(BACKUP_KEY);
+    if (!raw) return false;
+    snapshot(); // so the restore itself can be undone
+    const keep = raw;
+    state = migrate({ ...initial(), ...JSON.parse(keep) });
+    persist();
+    listeners.forEach((l) => l());
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/** Ask the browser not to evict our storage under pressure (best effort). */
+export function requestPersistence() {
+  try {
+    navigator.storage?.persist?.();
+  } catch {
+    /* ignore */
+  }
+}
+
+export function setProfile(patch) {
+  setState((s) => {
+    s.profile = { ...initial().profile, ...s.profile, ...patch };
+    s.profileUpdatedAt = Date.now();
+  });
 }
 
 export function getState() {
@@ -337,6 +403,7 @@ export function updateJourney(fn) {
 }
 
 export function resetAll() {
+  snapshot();
   state = initial();
   persist();
   listeners.forEach((l) => l());
@@ -345,6 +412,7 @@ export function resetAll() {
 export function importState(json) {
   const parsed = JSON.parse(json);
   if (!parsed || ![2, 3].includes(parsed.version)) throw new Error("Not a Deutsch Flashcard backup");
+  snapshot();
   state = migrate({ ...initial(), ...parsed });
   persist();
   listeners.forEach((l) => l());
