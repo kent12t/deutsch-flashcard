@@ -3,6 +3,7 @@ import { Bar, Button, Icon, Rich, Speaker, ArticleTag, UmlautBar } from "../comp
 import { check, sentenceKey } from "../lib/answer";
 import { play, speak, confetti } from "../lib/fx";
 import { setState, addXP, recordWord, dayOf, getState, useStore, today, toast } from "../lib/store";
+import { entryFor, logMistake } from "../lib/mistakes";
 import { listenOnce, gradeSpeech, snoozeSpeaking, disableSpeakingForSession } from "../lib/speech";
 import { wordQuestion } from "../lib/questions";
 import { displayDe, TYPE_LABEL } from "../lib/words";
@@ -68,6 +69,7 @@ export default function Session({ title, questions, onExit, mode = "words", gram
         recordWord(s, q.key, ok, { soft: q.kind === "mc" || q.kind === "article" || !!info.soft, note: !!info.typo });
         if (mode === "review") d.reviews++;
       }
+      if (!ok && firstTry && !info.skipped) logMistake(s, entryFor(q, info.given));
     });
     if (q.speakText && (q.word || q.listen) && autoSpeak) speak(q.speakText);
     setResult({ ok, gained, ...info });
@@ -111,7 +113,7 @@ export default function Session({ title, questions, onExit, mode = "words", gram
     play("finish");
     if (pct >= 0.8) confetti();
     setPhase("done");
-    onFinish?.({ pct, xp: r.xp });
+    onFinish?.({ pct, xp: r.xp, correct: r.correct, answered: r.answered });
   }
 
   // Enter to continue

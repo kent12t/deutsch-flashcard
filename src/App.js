@@ -10,6 +10,8 @@ import Grammar, { LessonView } from "./screens/Grammar";
 import Words from "./screens/Words";
 import Profile from "./screens/Profile";
 import Story from "./screens/Story";
+import Journey from "./screens/Journey";
+import Notebook from "./screens/Notebook";
 import Session from "./screens/Session";
 import Onboarding from "./screens/Onboarding";
 import DeckImport from "./screens/Decks";
@@ -88,6 +90,8 @@ export default function App() {
       openLesson: (id) => setOverlay({ type: "lesson", id }),
       openStory: (id) => setOverlay({ type: "story", id }),
       openGame: (name) => setOverlay({ type: "game", name }),
+      openJourney: () => setOverlay({ type: "journey" }),
+      openNotebook: () => setOverlay({ type: "notebook" }),
       close: () => setOverlay(null),
     }),
     [words, tab]
@@ -98,6 +102,8 @@ export default function App() {
     overlayEl = <Session {...overlay} key={overlay.key} onExit={() => setOverlay(overlay.back || null)} />;
   else if (overlay?.type === "lesson") overlayEl = <LessonView id={overlay.id} />;
   else if (overlay?.type === "story") overlayEl = <Story unitId={overlay.id} />;
+  else if (overlay?.type === "journey") overlayEl = <Journey />;
+  else if (overlay?.type === "notebook") overlayEl = <Notebook />;
   else if (overlay?.type === "game") {
     const G = { blitz: Blitz, match: Match, gym: VerbGym }[overlay.name];
     overlayEl = <G />;

@@ -3,6 +3,8 @@
 import { wordKey } from "./words";
 
 const DAY = 86400000;
+/** How many wrong answers the mistake diary keeps. store.js uses the same cap. */
+export const MISTAKE_CAP = 300;
 const num = (v) => (typeof v === "number" && Number.isFinite(v) ? v : 0);
 const obj = (v) => (v && typeof v === "object" ? v : {});
 
@@ -101,6 +103,20 @@ export function mergeStates(local, remote, { today: now = localToday() } = {}) {
     custom.push(c);
   }
 
+  // The journey is one story: the side touched most recently wins whole (ties: local).
+  const lj = local.journey, rj = remote.journey;
+  const journey = !lj ? rj ?? null : !rj ? lj : num(rj.updatedAt) > num(lj.updatedAt) ? rj : lj;
+
+  // Mistake log: union by time and word, newest first, same cap as the store.
+  const mistakes = [];
+  const mseen = new Set();
+  for (const m of [...(local.mistakes || []), ...(remote.mistakes || [])].sort((x, y) => num(y.t) - num(x.t))) {
+    const k = `${m.t}|${m.key ?? m.text}`;
+    if (mseen.has(k)) continue;
+    mseen.add(k);
+    mistakes.push(m);
+  }
+
   // Newer settingsUpdatedAt wins; local wins when either side lacks it.
   const lt = local.settingsUpdatedAt, rt = remote.settingsUpdatedAt;
   const remoteSettings = lt != null && rt != null && rt > lt;
@@ -120,6 +136,8 @@ export function mergeStates(local, remote, { today: now = localToday() } = {}) {
     achievements,
     custom,
     stats: maxFields(obj(local.stats), obj(remote.stats)),
+    journey,
+    mistakes: mistakes.slice(0, MISTAKE_CAP),
     settings: remoteSettings ? { ...local.settings, ...remote.settings } : { ...remote.settings, ...local.settings },
   };
   if (remoteSettings) {
