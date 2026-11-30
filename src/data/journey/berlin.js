@@ -5,6 +5,7 @@ export default {
   city: "berlin",
   title: "Abfahrt in Berlin",
   setting: "Berlin Hauptbahnhof, eight in the morning.",
+  ambience: "station",
   scenes: {
     start: [
       { say: "Berlin Hauptbahnhof, eight in the morning. In your bag: a new passport, €60 and an old photo album. Its first page holds a letter." },

@@ -11,7 +11,7 @@ import { useStore, getState, weekFor, setState, updateJourney, startNewJourney, 
 import { logMistake } from "../lib/mistakes";
 import { practiceSession, shuffle } from "../lib/questions";
 import { currentLevel, T, useT } from "../lib/i18n";
-import { play, speak, confetti } from "../lib/fx";
+import { play, speak, confetti, ambience } from "../lib/fx";
 
 const XP_PER_CORRECT = 5;
 const XP_FINISH = 10;
@@ -251,6 +251,7 @@ function useRide() {
       title: t("journey.rideTitle", { train: TRAINS[ride.train].label, city: CITIES[ride.to].de }),
       questions: practiceSession(list, s.words, words, { count: list.length }),
       mode: TRAINS[ride.train].ride.review ? "review" : "journey",
+      ride: true,
       back: { type: "journey" },
       onFinish: ({ correct }) => updateJourney((j, s) => (dayOf(s).rides++, arrive(j, correct))),
     });
@@ -363,10 +364,20 @@ function Episode({ city, onDone }) {
   const endRef = useRef(null);
   const node = ep.scenes[pos.scene]?.[pos.i];
 
+  // the episode's ambience bed; a node { ambience } changes it mid-episode, and leaving stops it
+  useEffect(() => {
+    ambience(ep.ambience || null);
+    return () => ambience(null);
+  }, [city]);
+
   // entering a node: speak lines, hand over items, follow jumps
   useEffect(() => {
     if (!node) return;
     if (node.go && Object.keys(node).length === 1) return void setPos({ scene: node.go, i: 0 });
+    if ("ambience" in node && Object.keys(node).length === 1) {
+      ambience(node.ambience);
+      return void setPos({ scene: pos.scene, i: pos.i + 1 });
+    }
     if (node.if) return void setPos(holds(node.if, getState().journey) ? { scene: node.go, i: 0 } : { scene: pos.scene, i: pos.i + 1 });
     if (node.who && autoSpeak) speak(node.de);
     if (node.item) {
