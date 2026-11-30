@@ -261,6 +261,46 @@ export const ITEMS = {
       { de: "Wissenschaftler fordern: Wir müssen mehr Energie sparen und erneuerbare Energie nutzen.", en: "Scientists demand: we must save more energy and use renewable energy." },
     ],
   },
+  "bozen-schild": {
+    kind: "sign",
+    title: "Straßenschild",
+    lines: [
+      { de: "Laubengasse", en: "Laubengasse (arcade street)" },
+      { de: "Via dei Portici", en: "Via dei Portici (the same street in Italian)" },
+      { de: "Bozen · Bolzano", en: "Bozen · Bolzano (the town has two official names)" },
+    ],
+  },
+  "bozen-brief": {
+    kind: "letter",
+    title: "Ein Brief, der nie ankam",
+    from: "Paolo",
+    lines: [
+      { de: "Liebe Hedda,", en: "Dear Hedda," },
+      { de: "du bist weitergereist, und ich bin hier geblieben. Ich war zu eifersüchtig, das tut mir leid.", en: "You travelled on, and I stayed here. I was too jealous, and I'm sorry." },
+      { de: "Streit hilft uns nicht. Ich vertraue darauf, dass du eines Tages zurückkommst.", en: "Arguing doesn't help us. I trust that you will come back one day." },
+      { de: "Bitte verzeih mir. Dein Paolo", en: "Please forgive me. Your Paolo" },
+    ],
+  },
+  "vaduz-plakat": {
+    kind: "sign",
+    title: "Briefmarken aus Liechtenstein",
+    lines: [
+      { de: "Seit 1912 gibt Liechtenstein eigene Briefmarken heraus.", en: "Since 1912 Liechtenstein has issued its own stamps." },
+      { de: "Postkarte nach Europa: 1,80 Franken", en: "Postcard to Europe: 1.80 francs" },
+      { de: "Sammelhefte und Sondermarken am Schalter", en: "Collectors' booklets and special stamps at the counter" },
+    ],
+  },
+  "luxemburg-anzeige": {
+    kind: "sign",
+    title: "Stellenanzeige",
+    from: "Softwarehaus Moselblick",
+    lines: [
+      { de: "Wir suchen: Praktikum Softwareentwicklung (m/w/d)", en: "We are looking for: internship in software development (m/f/d)" },
+      { de: "Dauer: sechs Monate", en: "Duration: six months" },
+      { de: "Sie sprechen Deutsch und Französisch. Englisch ist von Vorteil.", en: "You speak German and French. English is a plus." },
+      { de: "Bewerbung bitte mit Lebenslauf per E-Mail.", en: "Please apply by email with a CV." },
+    ],
+  },
   "leipzig-menu": {
     kind: "menu",
     title: "Café Lindner",
