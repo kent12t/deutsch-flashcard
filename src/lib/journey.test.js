@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { newJourney, departures, depart, arrive, cancelRide, work, applyEffect, finishEpisode, stranded, levelOk, RIDE_PAY, WORK_PAY } from "./journey";
+import { newJourney, departures, depart, arrive, cancelRide, work, applyEffect, finishEpisode, stranded, levelOk, onTime, holds, knownCondition, recallCards, archiveJourney, RIDE_PAY, WORK_PAY } from "./journey";
 import { START, START_MONEY, STAY_DAYS, TRAINS, FINISH, CITIES } from "../data/journey/route";
 
 describe("journey rules", () => {
@@ -98,3 +98,63 @@ describe("journey rules", () => {
     }
   });
 });
+
+describe("the finale", () => {
+  const card = (day, extra = "ich bin da.") => ({ day, lines: ["Liebe Hedda,", extra, "Bis bald"] });
+
+  it("is on time up to day 80, and counts the arrival day once finished", () => {
+    const j = newJourney();
+    j.day = 80;
+    expect(onTime(j)).toBe(true);
+    j.day = 81;
+    expect(onTime(j)).toBe(false);
+    j.finished = { day: 79 };
+    j.day = 85; // days spent after arriving don't make you late
+    expect(onTime(j)).toBe(true);
+  });
+
+  it("evaluates conditions", () => {
+    const j = newJourney();
+    j.items = ["bozen-brief"];
+    expect(holds("onTime", j)).toBe(true);
+    expect(holds("late", j)).toBe(false);
+    expect(holds("item:bozen-brief", j)).toBe(true);
+    expect(holds("item:other", j)).toBe(false);
+    expect(holds("nonsense", j)).toBe(false);
+    expect(knownCondition("onTime") && knownCondition("late") && knownCondition("item:x")).toBe(true);
+    expect(knownCondition("item:") || knownCondition("nonsense")).toBe(false);
+  });
+
+  it("recalls up to n cards spread over the journey, never the finish's own", () => {
+    const j = newJourney();
+    expect(recallCards(j, 3)).toEqual([]);
+    j.postcards = { berlin: card(2, "a"), hamburg: card(8, "b"), koeln: card(14, "c"), wien: card(20, "d"), graz: card(26, "e"), [FINISH]: card(30, "z") };
+    const got = recallCards(j, 3);
+    expect(got.map((c) => c.city)).toEqual(["berlin", "koeln", "graz"]);
+    expect(got.map((c) => c.line)).toEqual(["a", "c", "e"]);
+    j.postcards = { berlin: card(2, "a"), [FINISH]: card(30, "z") };
+    expect(recallCards(j, 3)).toEqual([{ city: "berlin", line: "a" }]);
+  });
+
+  it("takes no days for the finale's stay", () => {
+    const j = newJourney();
+    j.day = 70;
+    finishEpisode(j, FINISH, ["Liebe Hedda,", "ich bin da."]);
+    expect(j.day).toBe(70);
+    expect(j.done[FINISH]).toBe(70);
+    finishEpisode(j, "berlin", ["Liebe Hedda,", "x"]);
+    expect(j.day).toBe(70 + STAY_DAYS);
+  });
+
+  it("archives what a finished journey leaves behind", () => {
+    const j = newJourney();
+    j.finished = { day: 60 };
+    j.postcards = { berlin: card(2) };
+    const a = archiveJourney(j);
+    expect(a.startedAt).toBe(j.startedAt);
+    expect(a.finished).toEqual({ day: 60 });
+    expect(a.stamps).toEqual(j.stamps);
+    expect(a.postcards).toEqual(j.postcards);
+  });
+});
+

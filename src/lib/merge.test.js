@@ -231,3 +231,15 @@ describe("profile merge", () => {
     expect(mergeStates({ ...l, profileUpdatedAt: 2 }, r).profile).toEqual({ name: "A", avatar: null });
   });
 });
+
+describe("finished journeys", () => {
+  it("unions the log by start time, oldest first, without duplicates", () => {
+    const a = { startedAt: 100, stamps: [] };
+    const b = { startedAt: 200, stamps: [] };
+    const out = merge(base({ journeyLog: [b] }), base({ journeyLog: [a, b] }));
+    expect(out.journeyLog.map((e) => e.startedAt)).toEqual([100, 200]);
+  });
+  it("copes with a side that has no log", () => {
+    expect(merge(base(), base({ journeyLog: [{ startedAt: 5 }] })).journeyLog).toEqual([{ startedAt: 5 }]);
+  });
+});

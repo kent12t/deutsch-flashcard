@@ -3,10 +3,10 @@ import React, { useEffect, useMemo, useRef, useState } from "react";
 import { useApp } from "../App";
 import { Button, Header, Icon, Sheet } from "../components/ui";
 import { InkStamp, PostcardBack, PostcardFront, Ticket, ItemDoc, pickUp } from "../components/paper";
-import { CITIES, COUNTRIES, TRAINS, DAYS, STAY_DAYS } from "../data/journey/route";
+import { CITIES, COUNTRIES, TRAINS, DAYS, STAY_DAYS, FINISH } from "../data/journey/route";
 import { EPISODES, ITEMS } from "../data/journey";
-import { departures, depart, arrive, cancelRide, work, applyEffect, addItem, finishEpisode, stranded, RIDE_PAY, WORK_PAY, WORK_QUESTIONS } from "../lib/journey";
-import { useStore, getState, setState, updateJourney, addXP, dayOf, isDue } from "../lib/store";
+import { departures, depart, arrive, cancelRide, work, applyEffect, addItem, finishEpisode, stranded, holds, recallCards, RIDE_PAY, WORK_PAY, WORK_QUESTIONS } from "../lib/journey";
+import { useStore, getState, setState, updateJourney, startNewJourney, addXP, dayOf, isDue } from "../lib/store";
 import { logMistake } from "../lib/mistakes";
 import { practiceSession, shuffle } from "../lib/questions";
 import { currentLevel, T, useT } from "../lib/i18n";
@@ -66,6 +66,7 @@ function Hub({ go }) {
   const level = useMemo(() => currentLevel(s), [s.words, s.grammar, s.stories, s.startLevel, s.custom]);
   const startRide = useRide();
   const startWork = useWork();
+  const t = useT();
   const isStranded = !j.ride && !j.finished && stranded(j, level);
   const left = DAYS - j.day + 1;
 
@@ -91,7 +92,23 @@ function Hub({ go }) {
             <div className="eyebrow">{COUNTRIES[city.country].de} · {city.level}</div>
             <h2>{city.de}</h2>
             {j.finished ? (
-              <Finished day={j.finished.day} />
+              <>
+                <Finished day={j.finished.day} />
+                {ep && !j.done[j.city] ? (
+                  <Button size="lg" block onClick={() => go("episode")}>
+                    <T k="journey.visitHedda" />
+                  </Button>
+                ) : (
+                  <>
+                    <Button size="lg" block onClick={() => go("album")}>
+                      <T k="journey.fullAlbum" />
+                    </Button>
+                    <Button variant="secondary" block onClick={() => confirm(t("journey.newJourneyConfirm")) && startNewJourney()}>
+                      <T k="journey.newJourney" />
+                    </Button>
+                  </>
+                )}
+              </>
             ) : j.ride ? (
               <>
                 <p className="muted"><T k="journey.rideWaiting" vars={{ city: CITIES[j.ride.to].de }} /></p>
@@ -347,6 +364,7 @@ function Episode({ city, onDone }) {
   useEffect(() => {
     if (!node) return;
     if (node.go && Object.keys(node).length === 1) return void setPos({ scene: node.go, i: 0 });
+    if (node.if) return void setPos(holds(node.if, getState().journey) ? { scene: node.go, i: 0 } : { scene: pos.scene, i: pos.i + 1 });
     if (node.who && autoSpeak) speak(node.de);
     if (node.item) {
       pickUp();
@@ -419,7 +437,7 @@ function Episode({ city, onDone }) {
           <h2><T k="journey.sent" /></h2>
           <p className="muted">
             <T k="journey.sentText" vars={{ city: CITIES[city].de }} />
-            {sent.first && (
+            {sent.first && city !== FINISH && (
               <>
                 {" "}
                 <T k="journey.stayNote" vars={{ n: STAY_DAYS + run.current.days }} />
@@ -451,7 +469,7 @@ function Episode({ city, onDone }) {
         {log.map((e, i) => (
           <Past key={i} entry={e} />
         ))}
-        {node && !(node.go && Object.keys(node).length === 1) && (
+        {node && !node.if && !(node.go && Object.keys(node).length === 1) && (
           <Current key={`${pos.scene}-${pos.i}`} node={node} t={t} onNext={advance} onAsk={answerAsk} onChoose={choose} onSend={send} />
         )}
         <div ref={endRef} />
@@ -479,6 +497,21 @@ function Line({ node }) {
   );
 }
 
+/** Hedda reads back lines from the postcards the player wrote. */
+function Recall({ n }) {
+  const cards = useMemo(() => recallCards(getState().journey, n), [n]);
+  return (
+    <div className="ep-recall">
+      {cards.map((c) => (
+        <figure key={c.city}>
+          <figcaption>{CITIES[c.city].de}</figcaption>
+          <blockquote lang="de">{c.line}</blockquote>
+        </figure>
+      ))}
+    </div>
+  );
+}
+
 const money = (n) => `${n > 0 ? "+" : "−"}${Math.abs(n)} €`;
 
 function EffectChip({ effect, note }) {
@@ -499,6 +532,7 @@ function Past({ entry }) {
   if (node.say) return <p className="ep-say">{node.say}</p>;
   if (node.who) return <Line node={node} />;
   if (node.item) return <ItemDoc item={ITEMS[node.item]} />;
+  if (node.recall) return <Recall n={node.recall.n} />;
   if (node.effect) return <EffectChip effect={node.effect} note={node.note} />;
   if (node.ask)
     return (

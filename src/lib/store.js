@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from "react";
-import { newJourney } from "./journey";
+import { newJourney, archiveJourney } from "./journey";
 
 const KEY = "deutsch-flashcard:v2";
 const DAY = 86400000;
@@ -28,6 +28,7 @@ const initial = () => ({
   profile: { name: "", avatar: null }, // avatar: small JPEG data URL
   profileUpdatedAt: 0,
   journey: null, // Die Reise, see lib/journey.js and docs/journey.md
+  journeyLog: [], // finished journeys, kept as a record when a new one starts
   mistakes: [], // mistake diary entries, newest first, see lib/mistakes.js
   stats: { sessions: 0, perfect: 0, maxCombo: 0, answered: 0, correct: 0 },
   settings: { sound: true, autoSpeak: true, theme: "system", rate: 0.9, strictPlural: false, speaking: true, uiLang: "auto" },
@@ -400,6 +401,15 @@ export function updateJourney(fn) {
     s.journey.updatedAt = Date.now();
   });
   return out;
+}
+
+/** Start a new journey after finishing one. The old one stays in `journeyLog` as a record. */
+export function startNewJourney() {
+  setState((s) => {
+    if (s.journey) s.journeyLog = [...(s.journeyLog || []), archiveJourney(s.journey)];
+    s.journey = newJourney();
+    s.journey.updatedAt = Date.now();
+  });
 }
 
 export function resetAll() {

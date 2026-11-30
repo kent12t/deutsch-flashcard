@@ -106,8 +106,42 @@ export function addItem(j, id) {
 /** Close the city's episode: the stay costs STAY_DAYS, and the postcard is kept. */
 export function finishEpisode(j, city, postcard) {
   const first = !j.done[city];
-  if (first) j.day += STAY_DAYS;
+  if (first && city !== FINISH) j.day += STAY_DAYS; // the finale takes no days: the story is already over
   j.done[city] = j.done[city] || j.day;
   if (postcard) j.postcards[city] = { lines: postcard, day: j.day };
   return first;
+}
+
+// ── Conditional nodes and the finale ────────────────────────────────
+
+/** Did the journey end by day 80? Before it ends, today's day counts. */
+export const onTime = (j) => (j.finished?.day ?? j.day) <= DAYS;
+
+/** The conditions a `{ if, go }` node may name: "onTime", "late" and "item:<id>". */
+export function holds(cond, j) {
+  if (cond === "onTime") return onTime(j);
+  if (cond === "late") return !onTime(j);
+  if (cond.startsWith("item:")) return j.items.includes(cond.slice(5));
+  return false;
+}
+
+export const knownCondition = (cond) => cond === "onTime" || cond === "late" || /^item:.+/.test(cond);
+
+/**
+ * Lines from the postcards the player wrote, for Hedda to read back: up to `n` cards (never the
+ * finish's own), spread over the journey, each with its first line after the greeting.
+ */
+export function recallCards(j, n = 3) {
+  const cards = Object.entries(j.postcards || {})
+    .filter(([city, c]) => city !== FINISH && c?.lines?.length > 1)
+    .sort((a, b) => a[1].day - b[1].day);
+  if (cards.length <= n) return cards.map(([city, c]) => ({ city, line: c.lines[1] }));
+  const picked = [];
+  for (let k = 0; k < n; k++) picked.push(cards[Math.round((k * (cards.length - 1)) / Math.max(1, n - 1))]);
+  return [...new Set(picked)].map(([city, c]) => ({ city, line: c.lines[1] }));
+}
+
+/** What a finished journey leaves behind when a new one starts: the route, stamps and cards. */
+export function archiveJourney(j) {
+  return { startedAt: j.startedAt, finished: j.finished, stamps: j.stamps, postcards: j.postcards, path: j.path };
 }

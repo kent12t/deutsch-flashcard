@@ -2,9 +2,10 @@ import { describe, it, expect } from "vitest";
 import { EPISODES, ITEMS } from ".";
 import { CITIES, LEGS, TRAINS, COUNTRIES, START, FINISH } from "./route";
 import { UNITS } from "../curriculum";
+import { knownCondition } from "../../lib/journey";
 
 const unitIds = new Set(UNITS.map((u) => u.id));
-const NODE_KEYS = ["say", "who", "choose", "item", "ask", "effect", "postcard", "go"];
+const NODE_KEYS = ["say", "who", "choose", "item", "ask", "effect", "postcard", "go", "if", "recall"];
 
 describe("route", () => {
   it("has a start and a finish", () => {
@@ -75,6 +76,12 @@ describe("episodes", () => {
         for (const { n, at } of nodes) {
           expect(NODE_KEYS.some((k) => k in n), at).toBe(true);
           if (n.go) expect(ep.scenes[n.go], `${at} go ${n.go}`).toBeTruthy();
+          if (n.if) {
+            expect(knownCondition(n.if), `${at} unknown condition ${n.if}`).toBe(true);
+            expect(n.go, `${at} an if node needs a go`).toBeTruthy();
+            if (n.if.startsWith("item:")) expect(ITEMS[n.if.slice(5)], `${at} item ${n.if}`).toBeTruthy();
+          }
+          if (n.recall) expect(n.recall.n, at).toBeGreaterThan(0);
           if (n.item) expect(ITEMS[n.item], `${at} item ${n.item}`).toBeTruthy();
           if (n.who) {
             expect(n.de?.trim(), at).toBeTruthy();
@@ -111,6 +118,11 @@ describe("episodes", () => {
         const walk = (scene, seen, cards) => {
           for (const n of ep.scenes[scene]) {
             if (n.postcard) cards++;
+            // a conditional jump: walk the branch, and carry on here for when it doesn't hold
+            if (n.if) {
+              if (!seen.has(n.go)) walk(n.go, new Set([...seen, n.go]), cards);
+              continue;
+            }
             const jumps = n.choose?.filter((o) => o.go).map((o) => o.go) || [];
             if (jumps.length && jumps.length === n.choose.length) return jumps.forEach((g) => !seen.has(g) && walk(g, new Set([...seen, g]), cards));
             jumps.forEach((g) => !seen.has(g) && walk(g, new Set([...seen, g]), cards));
