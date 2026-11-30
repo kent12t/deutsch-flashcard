@@ -243,3 +243,18 @@ describe("finished journeys", () => {
     expect(merge(base(), base({ journeyLog: [{ startedAt: 5 }] })).journeyLog).toEqual([{ startedAt: 5 }]);
   });
 });
+
+describe("weekly timetable", () => {
+  it("unions paid weeks and keeps the earlier claim", () => {
+    const local = base({ weeks: { "2025-03-03": { at: 200 } }, fundCredit: 0 });
+    const remote = base({ weeks: { "2025-03-03": { at: 100 }, "2025-03-10": { at: 300 } }, fundCredit: 25 });
+    const m = mergeStates(local, remote, { today: NOW });
+    expect(m.weeks).toEqual({ "2025-03-03": { at: 100 }, "2025-03-10": { at: 300 } });
+    expect(m.fundCredit).toBe(25);
+  });
+  it("merges the new day counters by max", () => {
+    const local = base({ days: { [NOW]: day({ postcards: 1, rides: 0 }) } });
+    const remote = base({ days: { [NOW]: day({ postcards: 0, rides: 2, rereads: 1, shifts: 1 }) } });
+    expect(mergeStates(local, remote, { today: NOW }).days[NOW]).toMatchObject({ postcards: 1, rides: 2, rereads: 1, shifts: 1 });
+  });
+});

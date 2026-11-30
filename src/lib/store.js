@@ -29,6 +29,8 @@ const initial = () => ({
   profileUpdatedAt: 0,
   journey: null, // Die Reise, see lib/journey.js and docs/journey.md
   journeyLog: [], // finished journeys, kept as a record when a new one starts
+  weeks: {}, // Monday date → { at } for each Wochenfahrplan paid out, see claimWeek
+  fundCredit: 0, // weekly bonus earned before a journey existed; added to the fund when one starts
   mistakes: [], // mistake diary entries, newest first, see lib/mistakes.js
   stats: { sessions: 0, perfect: 0, maxCombo: 0, answered: 0, correct: 0 },
   settings: { sound: true, autoSpeak: true, theme: "system", rate: 0.9, strictPlural: false, speaking: true, uiLang: "auto" },
@@ -175,7 +177,7 @@ export function levelInfo(xp) {
 
 // ── Day bookkeeping & streak ────────────────────────────────────────────
 export function dayOf(s, d = today()) {
-  if (!s.days[d]) s.days[d] = { xp: 0, correct: 0, answered: 0, newWords: 0, reviews: 0, grammar: 0, stories: 0, games: 0, perfect: 0, maxCombo: 0, quests: [] };
+  if (!s.days[d]) s.days[d] = { xp: 0, correct: 0, answered: 0, newWords: 0, reviews: 0, grammar: 0, stories: 0, games: 0, perfect: 0, maxCombo: 0, postcards: 0, rides: 0, rereads: 0, shifts: 0, quests: [] };
   return s.days[d];
 }
 
@@ -315,30 +317,77 @@ let state = load(); // after the FSRS constants: load() migrates old saves
 
 export const isDue = (w, now = Date.now()) => w && w.due <= now;
 
-// ── Daily quests ────────────────────────────────────────────────────────
+// ── Daily quests (Telegramme) ───────────────────────────────────────────
+// `from` signs the telegram; `journey` tasks only enter the pool once a journey has started.
 const QUEST_POOL = [
-  { id: "xp", icon: "⚡", text: (g) => `Earn ${g} XP`, goal: (s) => s.goal, val: (d) => d.xp },
-  { id: "correct", icon: "✅", text: () => "Get 25 answers right", goal: () => 25, val: (d) => d.correct },
-  { id: "combo", icon: "🔥", text: () => "Hit a 10× combo", goal: () => 10, val: (d) => d.maxCombo },
-  { id: "new", icon: "🌱", text: () => "Learn 6 new words", goal: () => 6, val: (d) => d.newWords },
-  { id: "review", icon: "🔁", text: () => "Review 15 words", goal: () => 15, val: (d) => d.reviews },
-  { id: "grammar", icon: "📐", text: () => "Finish a grammar exercise", goal: () => 1, val: (d) => d.grammar },
-  { id: "games", icon: "🎮", text: () => "Play 2 arcade games", goal: () => 2, val: (d) => d.games },
-  { id: "perfect", icon: "💎", text: () => "Finish a session with no mistakes", goal: () => 1, val: (d) => d.perfect },
+  { id: "xp", icon: "⚡", from: "Frieda", text: (g) => `Earn ${g} XP`, goal: (s) => s.goal, val: (d) => d.xp },
+  { id: "correct", icon: "✅", from: "Otto", text: () => "Get 25 answers right", goal: () => 25, val: (d) => d.correct },
+  { id: "combo", icon: "🔥", from: "Liesl", text: () => "Hit a 10× combo", goal: () => 10, val: (d) => d.maxCombo },
+  { id: "new", icon: "🌱", from: "Gerda", text: () => "Learn 6 new words", goal: () => 6, val: (d) => d.newWords },
+  { id: "review", icon: "🔁", from: "Heinz", text: () => "Review 15 words", goal: () => 15, val: (d) => d.reviews },
+  { id: "grammar", icon: "📐", from: "Ilse", text: () => "Finish a grammar exercise", goal: () => 1, val: (d) => d.grammar },
+  { id: "games", icon: "🎮", from: "Kurt", text: () => "Play 2 arcade games", goal: () => 2, val: (d) => d.games },
+  { id: "perfect", icon: "💎", from: "Edith", text: () => "Finish a session with no mistakes", goal: () => 1, val: (d) => d.perfect },
+  { id: "postcard", journey: true, icon: "📮", from: "Hedda", text: () => "Write a postcard", goal: () => 1, val: (d) => d.postcards },
+  { id: "ride", journey: true, icon: "🚆", from: "Walter", text: () => "Take a train", goal: () => 1, val: (d) => d.rides },
+  { id: "reread", journey: true, icon: "🧳", from: "Hedda", text: () => "Read something in your suitcase again", goal: () => 1, val: (d) => d.rereads },
+  { id: "shift", journey: true, icon: "🧾", from: "Anni", text: () => "Finish a work shift", goal: () => 1, val: (d) => d.shifts },
 ];
 
+/** Today's three telegrams: the XP goal plus two picked from the date. Journey tasks need a journey. */
 export function questsFor(s, date = today()) {
   // deterministic pick from the date: always include XP goal + 2 others
   let h = 0;
   for (const c of date) h = (h * 31 + c.charCodeAt(0)) >>> 0;
-  const rest = QUEST_POOL.slice(1);
+  const rest = QUEST_POOL.slice(1).filter((q) => !q.journey || s.journey);
   const a = rest[h % rest.length];
   const b = rest[(h >>> 3) % rest.length] === a ? rest[(h % rest.length + 3) % rest.length] : rest[(h >>> 3) % rest.length];
   const d = s.days[date] || { xp: 0 };
   return [QUEST_POOL[0], a, b].map((q) => {
     const goal = q.goal(s);
     const v = q.val(d) || 0;
-    return { id: q.id, icon: q.icon, text: q.text(goal), goal, value: Math.min(v, goal), done: v >= goal, claimed: (d.quests || []).includes(q.id) };
+    return { id: q.id, icon: q.icon, from: q.from, text: q.text(goal), goal, value: Math.min(v, goal), done: v >= goal, claimed: (d.quests || []).includes(q.id) };
+  });
+}
+
+// ── Weekly timetable (Wochenfahrplan) ───────────────────────────────────
+/** Days in a week with the daily goal met that pay out the week. */
+export const WEEK_TARGET = 5;
+/** Travel-fund bonus for a finished week, in €. */
+export const WEEK_BONUS = 25;
+
+/** The Monday (YYYY-MM-DD) of the week containing `date`. Weeks run Monday to Sunday in local time. */
+export function weekStart(date = today()) {
+  const dt = new Date(`${date}T00:00:00Z`);
+  dt.setUTCDate(dt.getUTCDate() - ((dt.getUTCDay() + 6) % 7));
+  return dt.toISOString().slice(0, 10);
+}
+
+/** This week's progress: days with the goal met so far, and whether the bonus was already paid. */
+export function weekFor(s, date = today()) {
+  const start = weekStart(date);
+  const dt = new Date(`${start}T00:00:00Z`);
+  let value = 0;
+  for (let i = 0; i < 7; i++) {
+    const day = s.days[dt.toISOString().slice(0, 10)];
+    if (day && s.goal && day.xp >= s.goal) value++;
+    dt.setUTCDate(dt.getUTCDate() + 1);
+  }
+  const claimed = !!(s.weeks && s.weeks[start]);
+  return { start, goal: WEEK_TARGET, value: Math.min(value, WEEK_TARGET), done: value >= WEEK_TARGET, claimed, bonus: WEEK_BONUS };
+}
+
+/** Pay out the week once: a rare stamp on the passport's back page and a travel-fund bonus. */
+export function claimWeek() {
+  setState((s) => {
+    const w = weekFor(s);
+    if (!w.done || w.claimed) return;
+    if (!s.weeks) s.weeks = {};
+    s.weeks[w.start] = { at: Date.now() };
+    if (s.journey) {
+      s.journey.money += WEEK_BONUS;
+      s.journey.updatedAt = Date.now();
+    } else s.fundCredit = (s.fundCredit || 0) + WEEK_BONUS;
   });
 }
 
@@ -392,11 +441,19 @@ export function claimQuest(id) {
   });
 }
 
+/** A fresh journey, with any weekly bonus earned before it began added to the fund. */
+function startJourney(s) {
+  const j = newJourney();
+  j.money += s.fundCredit || 0;
+  s.fundCredit = 0;
+  return j;
+}
+
 /** Change the journey (starting one if needed). `fn(journey, state)` mutates the draft; its return value is passed back. */
 export function updateJourney(fn) {
   let out;
   setState((s) => {
-    if (!s.journey) s.journey = newJourney();
+    if (!s.journey) s.journey = startJourney(s);
     out = fn(s.journey, s);
     s.journey.updatedAt = Date.now();
   });
@@ -407,7 +464,7 @@ export function updateJourney(fn) {
 export function startNewJourney() {
   setState((s) => {
     if (s.journey) s.journeyLog = [...(s.journeyLog || []), archiveJourney(s.journey)];
-    s.journey = newJourney();
+    s.journey = startJourney(s);
     s.journey.updatedAt = Date.now();
   });
 }

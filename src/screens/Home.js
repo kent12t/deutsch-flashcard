@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from "react";
 import { useApp } from "../App";
 import { Button, Ring, Bar, Speaker, Sheet, ArticleTag, Icon } from "../components/ui";
-import { useStore, questsFor, claimQuest, today, MASTERED_BOX, isDue } from "../lib/store";
+import { useStore, questsFor, claimQuest, weekFor, today, MASTERED_BOX, isDue } from "../lib/store";
 import { LEVELS, UNITS } from "../data/curriculum";
 import { grammarById } from "../data/grammar";
 import { STORIES } from "../data/stories";
@@ -9,6 +9,7 @@ import { learnSession, practiceSession } from "../lib/questions";
 import { displayDe } from "../lib/words";
 import { play } from "../lib/fx";
 import { InkStamp } from "../components/paper";
+import WeekPlan from "../components/WeekPlan";
 import { CITIES as JOURNEY_CITIES } from "../data/journey/route";
 import { T, useT, t as tr } from "../lib/i18n";
 
@@ -146,6 +147,8 @@ export default function Home() {
   const [openUnit, setOpenUnit] = useState(null);
   const [questsOpen, setQuestsOpen] = useState(false);
   const quests = questsFor(s);
+  const week = weekFor(s);
+  const [english, setEnglish] = useState({});
   const due = useMemo(() => words.filter((w) => isDue(s.words[w.key])), [words, s.words]);
   const dueUnique = [...new Map(due.map((w) => [w.key, w])).values()];
 
@@ -204,9 +207,13 @@ export default function Home() {
           <div className="hm-quests-list">
             {quests.map((q) => (
               <div key={q.id} className={`quest ${q.done ? "done" : ""}`}>
-                <span className="quest-icon">{q.icon}</span>
+                <span className="quest-icon" aria-hidden="true">{q.icon}</span>
                 <div className="quest-body">
-                  <div className="quest-text"><T k={`quest.${q.id}`} vars={{ n: q.goal }} /></div>
+                  <div className="quest-text" lang="de">{tr(`tg.${q.id}`, { n: q.goal }, "de")}</div>
+                  {english[q.id] && <div className="quest-en muted small" lang="en">{tr(`tg.${q.id}`, { n: q.goal }, "en")}</div>}
+                  <button className="quest-tr" onClick={() => setEnglish((e) => ({ ...e, [q.id]: !e[q.id] }))} aria-expanded={!!english[q.id]}>
+                    <T k={english[q.id] ? "tg.hide" : "tg.english"} />
+                  </button>
                   <Bar value={q.value / q.goal} color={q.done ? "var(--ok)" : "var(--gold)"} thin />
                 </div>
                 {q.claimed ? (
@@ -228,6 +235,7 @@ export default function Home() {
                 )}
               </div>
             ))}
+            <WeekPlan week={week} />
           </div>
         )}
       </section>

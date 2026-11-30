@@ -101,6 +101,30 @@ export function InkStamp({ city, day, size = 116, fresh = false }) {
   );
 }
 
+/** The rare stamp for a finished Wochenfahrplan: a gold star seal with the week's Monday. */
+export function RareStamp({ week, size = 96 }) {
+  const rot = seeded(week, 7);
+  const [y, m, d] = week.split("-");
+  const label = `Wochenfahrplan, ${d}.${m}.${y}`;
+  const star = Array.from({ length: 10 }, (_, i) => {
+    const r = i % 2 ? 15 : 30, a = (i * Math.PI) / 5 - Math.PI / 2;
+    return `${60 + r * Math.cos(a)},${52 + r * Math.sin(a)}`;
+  }).join(" ");
+  return (
+    <svg className="ink-stamp rare-stamp" viewBox="0 0 120 120" width={size} height={size} role="img" aria-label={label} style={{ color: "var(--gold-ink)", "--rot": `${rot}deg` }}>
+      <g fill="none" stroke="currentColor">
+        <circle cx="60" cy="60" r="55" strokeWidth="3.2" />
+        <circle cx="60" cy="60" r="48" strokeWidth="1.2" strokeDasharray="2 3" />
+      </g>
+      <polygon points={star} fill="currentColor" />
+      <g fill="currentColor" textAnchor="middle">
+        <text className="stamp-small" x="60" y="98">FAHRPLAN</text>
+        <text className="stamp-small" x="60" y="22">{`${d}.${m}.${y.slice(2)}`}</text>
+      </g>
+    </svg>
+  );
+}
+
 /** Cities with a baked painting in public/postcards/<city>.webp (from paint-generator's studio, docs/journey.md). */
 export const PAINTED = ["berlin", "hamburg", "leipzig"];
 
