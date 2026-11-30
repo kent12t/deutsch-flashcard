@@ -101,13 +101,24 @@ export function InkStamp({ city, day, size = 116, fresh = false }) {
   );
 }
 
-/** Front of a city postcard. The painting comes later (docs/journey.md, Painted scenery); until then a field of the country's ink. */
+/** Cities with a baked painting in public/postcards/<city>.webp (from paint-generator's studio, docs/journey.md). */
+export const PAINTED = ["berlin", "hamburg", "leipzig"];
+
+/** Front of a city postcard: the painting where one exists (with a scrim so the greeting stays readable), else a field of the country's ink. */
 export function PostcardFront({ city }) {
   const c = CITIES[city];
+  const [failed, setFailed] = useState(false);
+  const painted = PAINTED.includes(city) && !failed;
   return (
-    <div className="pc-front" style={{ "--ink": INK[c.country] }}>
-      <div className="pc-sky" />
-      <div className="pc-hills" />
+    <div className={`pc-front${painted ? " pc-painted" : ""}`} style={{ "--ink": INK[c.country] }}>
+      {painted ? (
+        <img className="pc-art" src={`/postcards/${city}.webp`} alt="" width="900" height="600" loading="lazy" decoding="async" onError={() => setFailed(true)} />
+      ) : (
+        <>
+          <div className="pc-sky" />
+          <div className="pc-hills" />
+        </>
+      )}
       <span className="pc-greet">Grüße aus</span>
       <span className="pc-city">{c.de}</span>
     </div>
