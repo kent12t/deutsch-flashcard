@@ -405,6 +405,7 @@ export const STRINGS = {
   "profile.themeLight": S("Light", "Hell"),
   "profile.themeDark": S("Dark", "Dunkel"),
   "profile.sound": S("Sound effects", "Soundeffekte"),
+  "profile.ambience": S("Ambience on train rides and in stories", "Hintergrundgeräusche bei Zugfahrten und Geschichten"),
   "profile.autoSpeak": S("Auto-play pronunciation", "Aussprache automatisch abspielen"),
   "profile.speaking": S("Speaking exercises", "Sprechübungen"),
   "profile.speed": S("Speech speed", "Sprechtempo"),

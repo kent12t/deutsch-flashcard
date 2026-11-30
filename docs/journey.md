@@ -111,7 +111,9 @@ The current sounds are synth beeps (`src/lib/fx.js`). The proposal is to make so
 | Arrival at a station | A two-tone station gong, our own interval (not the DB chime) | Two bell partials (sine + inharmonic overtone), long decay |
 | Departure | A short horn | Two detuned saw tones through a lowpass, 0.6 s |
 | Postcard sent | Paper + stamp | Paper slide then stamp thunk |
-| Train ride ambience (optional) | Rumble and wheel-joint "ta-dam ta-dam" | Looping lowpassed brown noise + periodic double clicks, very low |
+| Train ride ambience (optional) | Rumble and wheel-joint "ta-dam ta-dam" | Looping lowpassed brown noise + periodic double clicks, very low. `ambience("train")` in `fx.js`, started by a session with `ride: true` |
+| Café / station beds (optional) | Murmur and cups; a big hall and a distant chime | Band-limited brown noise plus sparse pings. Set per episode (`ambience`) or per node |
+| Ducking | Beds drop to about a third while German speech plays | `speak()` ducks on mp3 `play`/`ended` and on `SpeechSynthesisUtterance` `onstart`/`onend` |
 | Correct / wrong (later, app-wide) | A small bell / a soft wooden tock instead of a buzzer | Keeps feedback clear without the arcade feel |
 
 Rules:
@@ -149,6 +151,7 @@ Episodes live in `src/data/journey/`. A scene is a list of nodes:
 | `{ postcard: { to, slots: [[options…], …] } }` | Write the city's postcard by choosing one phrase per slot |
 | `{ go: "scene" }` | Jump to another scene |
 | `{ if: "cond", go: "scene" }` | Jump when the condition holds, otherwise carry on with the next node. Conditions: `onTime` (arrived by day 80), `late`, `item:<id>` (the suitcase holds that item). Tests walk both branches, so each path still needs exactly one postcard. |
+| `{ ambience: "cafe" }` | Switch the ambience bed (`train`, `cafe`, `station`, or `null` for none) from here on. An episode can also set `ambience` at its top level to start with a bed. Only heard with Sound and Ambience on |
 | `{ recall: { n } }` | Hedda reads back lines from up to `n` of the postcards the player wrote (the first line after the greeting, spread over the journey). Used in the finale |
 
 Items live in `src/data/journey/items.js` as `{ id, kind, title, from?, lines: [{ de, en, price?, total? }] }`, where `kind` is `receipt`, `menu`, `ticket`, `announcement`, `newspaper`, `lyrics`, `letter` or `sign`. Tests in `src/data/journey/journey.test.js` check that every jump, item and city reference resolves, that wrong options explain themselves, and that every path through an episode ends in exactly one postcard.
