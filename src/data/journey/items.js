@@ -200,6 +200,67 @@ export const ITEMS = {
       { de: "Marillen: 4,50 € pro Kilo", en: "Apricots: €4.50 per kilo (Austrian; in Germany: \"Aprikosen\")" },
     ],
   },
+  "zuerich-artikel": {
+    kind: "newspaper",
+    title: "Zürcher Abendbote",
+    from: "14. Juni 1974",
+    lines: [
+      { de: "Allein mit dem Zug durch Europa", en: "Alone through Europe by train" },
+      { de: "Die junge Hedda Lorenz will in 80 Tagen von Berlin an den Bodensee reisen. Gestern ist sie in Zürich angekommen.", en: "The young Hedda Lorenz wants to travel from Berlin to Lake Constance in 80 days. Yesterday she arrived in Zürich." },
+      { de: "\"Ich habe kein Auto, nur einen Koffer und eine Kamera\", sagt sie. Sie reist mit dem Zug, und von jeder Stadt schickt sie eine Postkarte nach Hause.", en: "\"I have no car, just a suitcase and a camera\", she says. She travels by train, and from every city she sends a postcard home." },
+      { de: "Warum sie das macht? Sie will beweisen, dass es möglich ist.", en: "Why does she do it? She wants to prove that it is possible." },
+    ],
+  },
+  "basel-plakat": {
+    kind: "sign",
+    title: "Abstimmung am 28. September",
+    lines: [
+      { de: "Soll die Innenstadt autofrei werden?", en: "Should the city centre become car-free?" },
+      { de: "JA: weniger Lärm, bessere Luft, mehr Platz für alle.", en: "YES: less noise, better air, more space for everyone." },
+      { de: "NEIN: Die Geschäfte brauchen Kunden, die mit dem Auto kommen.", en: "NO: shops need customers who come by car." },
+      { de: "Wählen dürfen alle Bürgerinnen und Bürger ab 18 Jahren.", en: "All citizens from 18 years old may vote." },
+    ],
+  },
+  "bern-zeugnis": {
+    kind: "letter",
+    title: "Zeugnis",
+    from: "Universität Bern, 1971",
+    lines: [
+      { de: "Hedda Lorenz hat im Studienjahr 1970/71 folgende Prüfungen bestanden:", en: "In the academic year 1970/71 Hedda Lorenz passed the following exams:" },
+      { de: "Französisch: Note 6", en: "French: mark 6" },
+      { de: "Italienisch: Note 5,5", en: "Italian: mark 5.5" },
+      { de: "Linguistik: Note 5", en: "Linguistics: mark 5" },
+    ],
+  },
+  "bern-vorlesung": {
+    kind: "sign",
+    title: "Vorlesungen heute",
+    lines: [
+      { de: "10:15 Einführung in die Linguistik · Raum 112", en: "10:15 Introduction to linguistics · room 112" },
+      { de: "12:00 Mensa geöffnet", en: "12:00 canteen open" },
+      { de: "14:00 Mehrsprachigkeit in der Schweiz · Raum 211", en: "14:00 Multilingualism in Switzerland · room 211" },
+    ],
+  },
+  "luzern-durchsage": {
+    kind: "announcement",
+    title: "Durchsage an Bord",
+    lines: [
+      { de: "Willkommen an Bord des Dampfschiffs Seeblick!", en: "Welcome aboard the steamer Seeblick!" },
+      { de: "Die Fahrt dauert eine Stunde und vierzig Minuten.", en: "The trip takes one hour and forty minutes." },
+      { de: "Bitte trennen Sie Ihren Müll: Papier, Plastik und Glas gehören in verschiedene Behälter.", en: "Please separate your waste: paper, plastic and glass belong in different bins." },
+      { de: "Das Wasser des Sees ist so sauber, dass man darin baden kann.", en: "The water of the lake is so clean that you can swim in it." },
+    ],
+  },
+  "luzern-bericht": {
+    kind: "newspaper",
+    title: "Zentralschweizer Bote",
+    from: "Umwelt",
+    lines: [
+      { de: "Gletscher verlieren jedes Jahr Eis", en: "Glaciers lose ice every year" },
+      { de: "Die Temperaturen steigen, und die Gletscher in den Alpen schmelzen schneller als früher.", en: "Temperatures are rising and the glaciers in the Alps are melting faster than before." },
+      { de: "Wissenschaftler fordern: Wir müssen mehr Energie sparen und erneuerbare Energie nutzen.", en: "Scientists demand: we must save more energy and use renewable energy." },
+    ],
+  },
   "leipzig-menu": {
     kind: "menu",
     title: "Café Lindner",
