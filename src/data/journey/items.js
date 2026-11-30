@@ -69,6 +69,62 @@ export const ITEMS = {
       { de: "Fahrkarten am Automaten", en: "Tickets from the machine" },
     ],
   },
+  "koeln-rules": {
+    kind: "sign",
+    title: "WG-Regeln, 4. Stock",
+    lines: [
+      { de: "Bad: bitte nicht länger als 15 Minuten.", en: "Bathroom: please no longer than 15 minutes." },
+      { de: "Kühlschrank: Jeder hat ein Fach. Bitte nicht das Essen von anderen nehmen!", en: "Fridge: everyone has a shelf. Please don't take other people's food!" },
+      { de: "Müll: Dienstag und Freitag.", en: "Rubbish: Tuesday and Friday." },
+      { de: "Ab 22 Uhr: bitte leise.", en: "From 10 pm: please be quiet." },
+      { de: "Miete: bis zum 3. des Monats.", en: "Rent: by the 3rd of the month." },
+    ],
+  },
+  "frankfurt-announcement": {
+    kind: "announcement",
+    title: "Durchsage am Hauptbahnhof",
+    lines: [
+      { de: "Achtung am Gleis 7!", en: "Attention on platform 7!" },
+      { de: "Der ICE 591 nach München hat voraussichtlich 45 Minuten Verspätung.", en: "The ICE 591 to Munich is expected to be 45 minutes late." },
+      { de: "Grund ist eine Störung an der Strecke. Wir bitten um Entschuldigung.", en: "The reason is a fault on the line. We apologise." },
+      { de: "Bitte beachten Sie: Der Zug fährt heute von Gleis 9.", en: "Please note: today the train leaves from platform 9." },
+    ],
+  },
+  "frankfurt-ticket": {
+    kind: "ticket",
+    title: "Fahrkarte",
+    from: "Frankfurt (Main) Hbf → München Hbf",
+    lines: [
+      { de: "Hinfahrt: ICE 591 · heute · ab 14:12", en: "Outward journey: ICE 591 · today · departs 14:12" },
+      { de: "Wagen 25 · Platz 61 · Fenster", en: "Coach 25 · seat 61 · window" },
+      { de: "2. Klasse · 1 Erwachsener", en: "2nd class · 1 adult" },
+      { de: "Preis", en: "Price", price: "45,00" },
+      { de: "Gilt nur am Reisetag.", en: "Valid only on the day of travel." },
+    ],
+  },
+  "muenchen-paper": {
+    kind: "newspaper",
+    title: "Isar-Bote",
+    from: "Lokales",
+    lines: [
+      { de: "Wochenmarkt: Honig im Angebot", en: "Weekly market: honey on offer" },
+      { de: "Auf dem Markt am Isartor gibt es diese Woche Honig im Angebot: Ein Glas kostet 6,50 Euro, zwei Gläser kosten zusammen 10 Euro.", en: "At the market by the Isartor, honey is on offer this week: one jar costs €6.50, two jars cost €10 together." },
+      { de: "Der Markt ist von Montag bis Samstag von 8 bis 18 Uhr geöffnet.", en: "The market is open from Monday to Saturday, 8 am to 6 pm." },
+      { de: "Tüten kosten 20 Cent. Viele Kunden bringen eine eigene Tasche mit.", en: "Bags cost 20 cents. Many customers bring their own bag." },
+    ],
+  },
+  "muenchen-bon": {
+    kind: "receipt",
+    title: "Honighof Bauer",
+    from: "Vielen Dank! Bis nächste Woche!",
+    lines: [
+      { de: "2 × Honig 250 g (Angebot)", en: "2 × honey 250 g (special offer)", price: "10,00" },
+      { de: "1 × Brezel", en: "1 × pretzel", price: "1,80" },
+      { de: "Summe", en: "Total", price: "11,80", total: true },
+      { de: "Gegeben bar", en: "Paid in cash", price: "20,00" },
+      { de: "Zurück", en: "Change", price: "8,20" },
+    ],
+  },
   "leipzig-menu": {
     kind: "menu",
     title: "Café Lindner",
