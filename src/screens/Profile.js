@@ -1,5 +1,6 @@
 import React, { useRef, useState } from "react";
-import { Button, Ring, Rich } from "../components/ui";
+import { Button, Ring, Rich, Sheet } from "../components/ui";
+import HowItWorks from "../components/HowItWorks";
 import { T, useT } from "../lib/i18n";
 import { useStore, setState, levelInfo, liveStreak, today, ACHIEVEMENTS, stats, resetAll, importState, getState, setProfile, hasBackup, restoreBackup } from "../lib/store";
 import { resizeAvatar } from "../lib/avatar";
@@ -77,6 +78,7 @@ export default function Profile() {
   const fileRef = useRef(null);
   const photoRef = useRef(null);
   const [name, setName] = useState(s.profile?.name || "");
+  const [howOpen, setHowOpen] = useState(false);
   const avatar = s.profile?.avatar || "./assets/kent.png";
   const saveName = () => {
     const n = name.trim().slice(0, 30);
@@ -242,6 +244,12 @@ export default function Profile() {
             ))}
           </div>
         </div>
+        <div className="setting">
+          <span><T k="ob.howTitle" /></span>
+          <Button size="sm" variant="secondary" onClick={() => setHowOpen(true)}>
+            <T k="ob.howShow" />
+          </Button>
+        </div>
         <label className="setting">
           <span><T k="profile.sound" /></span>
           <input type="checkbox" className="switch" checked={s.settings.sound} onChange={(e) => setSetting("sound", e.target.checked)} />
@@ -313,6 +321,10 @@ export default function Profile() {
         )}
         <p className="muted small"><T k="profile.saved" /></p>
       </section>
+
+      <Sheet open={howOpen} title={t("ob.howTitle")} onClose={() => setHowOpen(false)}>
+        <HowItWorks level={s.startLevel === "A1" ? "A1" : "A2"} />
+      </Sheet>
 
       <footer className="credit">
         <img src="./assets/kent.png" alt="" />

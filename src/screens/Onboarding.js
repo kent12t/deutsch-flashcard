@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { useApp } from "../App";
 import { Button, Icon, Rich } from "../components/ui";
+import HowItWorks from "../components/HowItWorks";
 import { T, useT } from "../lib/i18n";
 import { setState, getState } from "../lib/store";
 import { UNITS } from "../data/curriculum";
@@ -11,6 +12,8 @@ const STARTS = [
   { id: "some", icon: "🧭", title: "ob.startSome", sub: "ob.startSomeSub", level: "A2" },
   { id: "class", icon: "🎓", title: "ob.startClass", sub: "ob.startClassSub", level: "A1" },
 ];
+const STEPS = 4;
+const LAST = STEPS - 1;
 const GOALS = [
   { xp: 20, title: "ob.goalCasual", sub: "ob.goalCasualSub" },
   { xp: 50, title: "ob.goalRegular", sub: "ob.goalRegularSub" },
@@ -39,19 +42,20 @@ export default function Onboarding() {
 
   return (
     <div className="ob">
-      <div className="ob-dots" aria-label={t("ob.stepOf", { a: step + 1, b: 3 })}>
-        {[0, 1, 2].map((i) => (
+      <div className="ob-dots" aria-label={t("ob.stepOf", { a: step + 1, b: STEPS })}>
+        {Array.from({ length: STEPS }, (_, i) => i).map((i) => (
           <span key={i} className={i <= step ? "on" : ""} />
         ))}
       </div>
 
-      <div className="ob-body" key={step}>
+      <div className={`ob-body ${step === 1 ? "ob-scroll" : ""}`} key={step}>
         {step === 0 && (
           <>
             <div className="ob-art" aria-hidden>
               🚆
             </div>
             <h1>Willkommen!</h1>
+            <p className="ob-gloss">= Welcome!</p>
             <p className="muted"><T k="ob.welcomeText" /></p>
             <div className="ob-options">
               {STARTS.map((o) => (
@@ -67,6 +71,13 @@ export default function Onboarding() {
           </>
         )}
         {step === 1 && (
+          <>
+            <h1><T k="ob.howTitle" /></h1>
+            <p className="muted"><T k="ob.howText" /></p>
+            <HowItWorks level={start.level} />
+          </>
+        )}
+        {step === 2 && (
           <>
             <div className="ob-art" aria-hidden>
               🎯
@@ -86,12 +97,13 @@ export default function Onboarding() {
             </div>
           </>
         )}
-        {step === 2 && (
+        {step === 3 && (
           <>
             <div className="ob-art" aria-hidden>
               🚉
             </div>
             <h1>Los geht&apos;s!</h1>
+            <p className="ob-gloss">= Let&apos;s go!</p>
             <p className="muted">
               <T k={start.level === "A2" ? "ob.journeyA2" : "ob.journeyA1"} vars={{ xp: goal }} />
             </p>
@@ -105,7 +117,7 @@ export default function Onboarding() {
       </div>
 
       <div className="ob-actions">
-        {step < 2 ? (
+        {step < LAST ? (
           <Button size="lg" onClick={() => setStep(step + 1)}>
             <T k="common.next" /> <Icon name="chevron" size={18} />
           </Button>

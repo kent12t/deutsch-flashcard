@@ -166,6 +166,24 @@ export const STRINGS = {
   "ob.journeyA1": S("Your journey starts in Berlin (A1). Goal: {xp} XP a day.", "Deine Reise beginnt in Berlin (A1). Ziel: {xp} XP pro Tag."),
   "ob.classTip": S("Tip: open the **Wörter** tab and choose **Import list** to practise your own words.", "Tipp: Öffne den Tab **Wörter** und wähle **Liste importieren**, um deine eigenen Wörter zu üben."),
   "ob.importFirst": S("Import class list first", "Erst Kursliste importieren"),
+  "ob.howTitle": S("How it works", "So funktioniert's"),
+  "ob.howShow": S("Show", "Anzeigen"),
+  "ob.howText": S("Four quick things to know before you start.", "Vier Dinge, die du vor dem Start wissen solltest."),
+  "how.hearTitle": S("Tap to hear", "Tippen zum Hören"),
+  "how.hearText": S("Tap the speaker beside any German word or sentence. Try it:", "Tippe auf den Lautsprecher neben einem Wort oder Satz. Probier's aus:"),
+  "how.artTitle": S("Nouns have colours", "Nomen haben Farben"),
+  "how.artText": S("Every noun has an article: der, die or das. Learn them together. Colour and shape help you remember.", "Jedes Nomen hat einen Artikel: der, die oder das. Lerne sie zusammen. Farbe und Form helfen beim Merken."),
+  "how.tabsTitle": S("Your five tabs", "Deine fünf Tabs"),
+  "how.tabsText": S("The tab names are in German. Here is what they mean:", "Die Tabs haben deutsche Namen. Das bedeuten sie:"),
+  "how.helpTitle": S("English is never far away", "Englisch ist nie weit weg"),
+  "how.helpA1": S(
+    "The app is in English for now and turns German from A2. Then hover over or long-press German text to see English. Change it in Me → Settings.",
+    "Die App ist erstmal auf Englisch und wird ab A2 deutsch. Dann zeigt dir ein langer Druck auf deutschen Text das Englische. Ändern: Ich → Einstellungen."
+  ),
+  "how.helpA2": S(
+    "The app is in German to match your level. Hover over or long-press German text to see English. Change it in Me → Settings.",
+    "Die App ist auf Deutsch, passend zu deinem Niveau. Ein langer Druck auf deutschen Text zeigt das Englische. Ändern: Ich → Einstellungen."
+  ),
 
   // ── questions ──────────────────────────────────────────────────────
   "q.fill": S("Fill the gap", "Füll die Lücke"),
