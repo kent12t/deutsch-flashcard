@@ -107,6 +107,15 @@ export function mergeStates(local, remote, { today: now = localToday() } = {}) {
   const lj = local.journey, rj = remote.journey;
   const journey = !lj ? rj ?? null : !rj ? lj : num(rj.updatedAt) > num(lj.updatedAt) ? rj : lj;
 
+  // Finished journeys: union by start time, oldest first.
+  const journeyLog = [];
+  const jseen = new Set();
+  for (const e of [...(local.journeyLog || []), ...(remote.journeyLog || [])].sort((x, y) => num(x.startedAt) - num(y.startedAt))) {
+    if (jseen.has(e.startedAt)) continue;
+    jseen.add(e.startedAt);
+    journeyLog.push(e);
+  }
+
   // Mistake log: union by time and word, newest first, same cap as the store.
   const mistakes = [];
   const mseen = new Set();
@@ -137,6 +146,7 @@ export function mergeStates(local, remote, { today: now = localToday() } = {}) {
     custom,
     stats: maxFields(obj(local.stats), obj(remote.stats)),
     journey,
+    journeyLog,
     mistakes: mistakes.slice(0, MISTAKE_CAP),
     settings: remoteSettings ? { ...local.settings, ...remote.settings } : { ...remote.settings, ...local.settings },
   };

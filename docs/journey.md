@@ -127,7 +127,8 @@ Rules:
 | Phase | Scope | Who |
 |---|---|---|
 | 1 (this branch) | Design doc. Journey engine (route, days, money, travel, work shifts), scene player (lines, choices, items, questions, postcards), passport stamps, suitcase, postcard album, Home entry, mistake diary, journey sound cues (stamp, paper, ticket, gong, horn), journey and story texts in `npm run audio:gen`. Content: Prolog, Berlin, Hamburg, Leipzig. | Done |
-| 2 | Episodes for the remaining cities, a country at a time, plus their items | Issues |
+| 2 | Episodes for the remaining cities, a country at a time, plus their items | Done, except the finale |
+| 2b | The Konstanz finale: Hedda in person, her reaction to your cards, two endings, a new journey that keeps the old one as a record | Done |
 | 3 | Painted postcard fronts and backdrops from paint-generator | Issue |
 | 4 | Ambience (train, café, station), the ambience switch, ducking under speech, app-wide gentler feedback sounds | Issue |
 | 5 | Telegrams and the weekly Fahrplan | Issue |
@@ -147,6 +148,8 @@ Episodes live in `src/data/journey/`. A scene is a list of nodes:
 | `{ effect: { days?, money? }, note? }` | Change the clock or the fund, with a line saying why |
 | `{ postcard: { to, slots: [[options…], …] } }` | Write the city's postcard by choosing one phrase per slot |
 | `{ go: "scene" }` | Jump to another scene |
+| `{ if: "cond", go: "scene" }` | Jump when the condition holds, otherwise carry on with the next node. Conditions: `onTime` (arrived by day 80), `late`, `item:<id>` (the suitcase holds that item). Tests walk both branches, so each path still needs exactly one postcard. |
+| `{ recall: { n } }` | Hedda reads back lines from up to `n` of the postcards the player wrote (the first line after the greeting, spread over the journey). Used in the finale |
 
 Items live in `src/data/journey/items.js` as `{ id, kind, title, from?, lines: [{ de, en, price?, total? }] }`, where `kind` is `receipt`, `menu`, `ticket`, `announcement`, `newspaper`, `lyrics`, `letter` or `sign`. Tests in `src/data/journey/journey.test.js` check that every jump, item and city reference resolves, that wrong options explain themselves, and that every path through an episode ends in exactly one postcard.
 
@@ -171,4 +174,4 @@ Items live in `src/data/journey/items.js` as `{ id, kind, title, from?, lines: [
 | `src/components/paper.js` | Ink stamps, postcards, tickets, item documents |
 | `src/styles/journey.css` | All of the above |
 | `src/lib/fx.js` | `stamp`, `paper`, `ticket`, `gong`, `horn`, `postcard` cues |
-| `src/lib/merge.js` | Cloud sync: the newer journey wins; mistake logs are unioned |
+| `src/lib/merge.js` | Cloud sync: the newer journey wins; finished journeys (`journeyLog`) and mistake logs are unioned |

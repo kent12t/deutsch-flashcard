@@ -301,6 +301,16 @@ export const ITEMS = {
       { de: "Bewerbung bitte mit Lebenslauf per E-Mail.", en: "Please apply by email with a CV." },
     ],
   },
+  "konstanz-wette": {
+    kind: "letter",
+    title: "Der Wettschein",
+    from: "Berlin, 3. Mai 1974",
+    lines: [
+      { de: "Ich, Hedda Lorenz, wette, dass ich in 80 Tagen vom Berliner Hauptbahnhof an den Bodensee komme.", en: "I, Hedda Lorenz, bet that I can get from Berlin Hauptbahnhof to Lake Constance in 80 days." },
+      { de: "Wetteinsatz: ein Kuchen.", en: "Stake: a cake." },
+      { de: "Zeugen: Klaus und Greta.", en: "Witnesses: Klaus and Greta." },
+    ],
+  },
   "leipzig-menu": {
     kind: "menu",
     title: "Café Lindner",

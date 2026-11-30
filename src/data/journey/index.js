@@ -16,6 +16,7 @@ import luzern from "./luzern";
 import bozen from "./bozen";
 import vaduz from "./vaduz";
 import luxemburg from "./luxemburg";
+import konstanz from "./konstanz";
 
 export { ITEMS } from "./items";
-export const EPISODES = Object.fromEntries([berlin, hamburg, leipzig, koeln, frankfurt, muenchen, salzburg, wien, innsbruck, graz, zuerich, basel, bern, luzern, bozen, vaduz, luxemburg].map((e) => [e.city, e]));
+export const EPISODES = Object.fromEntries([berlin, hamburg, leipzig, koeln, frankfurt, muenchen, salzburg, wien, innsbruck, graz, zuerich, basel, bern, luzern, bozen, vaduz, luxemburg, konstanz].map((e) => [e.city, e]));
