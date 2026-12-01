@@ -200,6 +200,7 @@
 .doc-announcement { border-left: 6px solid var(--der); }
 .doc-listen, .doc-reveal { display: inline-flex; align-items: center; gap: 6px; border: 2px solid var(--paper-edge); background: var(--paper-2); color: var(--paper-ink); border-radius: 999px; padding: 6px 14px; font: inherit; font-weight: 700; cursor: pointer; margin-bottom: 8px; }
 .doc-reveal { background: transparent; }
+.doc-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 
 /* episode */
 .jr-episode { gap: 14px; }

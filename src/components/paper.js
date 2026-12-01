@@ -226,7 +226,6 @@ export function ItemDoc({ item }) {
     });
   function listen() {
     speak(item.lines.map((l) => l.de).join(" "));
-    setHeard(true);
   }
   return (
     <article className={`doc doc-${item.kind}`} style={{ "--rot": `${seeded(item.title, 1.2)}deg` }}>
@@ -235,11 +234,18 @@ export function ItemDoc({ item }) {
         <h3 className="doc-title">{item.title}</h3>
       </header>
       {item.kind === "announcement" && (
-        <button type="button" className="doc-listen" onClick={listen}>
-          <Icon name="volume" size={20} /> <T k="journey.listen" />
-        </button>
+        <div className="doc-actions">
+          <button type="button" className="doc-listen" onClick={listen}>
+            <Icon name="volume" size={20} /> <T k="journey.listen" />
+          </button>
+          {!heard && (
+            <button type="button" className="doc-reveal" onClick={() => setHeard(true)}>
+              <T k="journey.showText" />
+            </button>
+          )}
+        </div>
       )}
-      {heard ? (
+      {heard && (
         <ul className="doc-lines">
           {item.lines.map((l, i) => (
             <li key={i} className={l.total ? "doc-total" : undefined}>
@@ -251,10 +257,6 @@ export function ItemDoc({ item }) {
             </li>
           ))}
         </ul>
-      ) : (
-        <button type="button" className="doc-reveal" onClick={() => setHeard(true)}>
-          <T k="journey.showText" />
-        </button>
       )}
       {item.from && <footer className="doc-from">{item.kind === "receipt" ? item.from : `— ${item.from}`}</footer>}
       <p className="doc-hint muted small">{t("journey.tapLine")}</p>
