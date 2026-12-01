@@ -362,6 +362,7 @@ function Episode({ city, onDone }) {
   const [sent, setSent] = useState(null);
   const run = useRef({ days: 0, money: 0, items: [], correct: 0, graded: 0 });
   const endRef = useRef(null);
+  const pageRef = useRef(null);
   const node = ep.scenes[pos.scene]?.[pos.i];
 
   // the episode's ambience bed; a node { ambience } changes it mid-episode, and leaving stops it
@@ -386,6 +387,19 @@ function Episode({ city, onDone }) {
     }
     endRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
   }, [pos]);
+
+  // whenever the page grows (new node, receipt, revealed text, effect chip...), keep its end in view
+  useEffect(() => {
+    const el = pageRef.current;
+    if (!el || typeof ResizeObserver === "undefined") return;
+    let h = el.offsetHeight;
+    const ro = new ResizeObserver(() => {
+      if (el.offsetHeight > h) endRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      h = el.offsetHeight;
+    });
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [sent]);
 
   function advance(entry = {}, go) {
     setLog((l) => [...l, { node, ...entry }]);
@@ -480,7 +494,7 @@ function Episode({ city, onDone }) {
   return (
     <div className="lesson journey">
       <Header title={ep.title} onBack={onDone} />
-      <div className="page jr-episode" aria-live="polite">
+      <div ref={pageRef} className="page jr-episode" aria-live="polite">
         {log.map((e, i) => (
           <Past key={i} entry={e} />
         ))}
@@ -579,6 +593,10 @@ function Past({ entry }) {
 function Current({ node, t, onNext, onAsk, onChoose, onSend }) {
   const [picked, setPicked] = useState(null);
   const options = useMemo(() => (node.choose ? shuffle(node.choose) : null), [node]);
+  const revealRef = useRef(null);
+  useEffect(() => {
+    if (picked !== null && picked !== undefined) revealRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
+  }, [picked]);
 
   if (node.ask) {
     const q = node.ask;
@@ -598,12 +616,12 @@ function Current({ node, t, onNext, onAsk, onChoose, onSend }) {
           })}
         </div>
         {picked !== null && (
-          <>
+          <div ref={revealRef} className="ep-reveal">
             {q.x && <p className="muted small">{q.x}</p>}
             <Button size="lg" block onClick={() => onNext({ ok: picked === q.a })}>
               <T k="common.next" />
             </Button>
-          </>
+          </div>
         )}
       </div>
     );
@@ -626,12 +644,12 @@ function Current({ node, t, onNext, onAsk, onChoose, onSend }) {
           })}
         </div>
         {picked && (
-          <>
+          <div ref={revealRef} className="ep-reveal">
             {picked.ok === false && <p className="ep-why">{picked.why}</p>}
             <Button size="lg" block onClick={() => onNext({ picked }, picked.go)}>
               <T k="common.next" />
             </Button>
-          </>
+          </div>
         )}
       </div>
     );

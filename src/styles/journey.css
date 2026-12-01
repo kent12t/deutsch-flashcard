@@ -261,3 +261,4 @@
 .jr-week { background: var(--surface); border: 2px solid var(--line); border-radius: var(--radius-sm); padding: 4px 14px; }
 .jr-pass-back { margin-top: 12px; }
 .rare-stamp { mix-blend-mode: normal; }
+.ep-reveal { display: grid; gap: 12px; scroll-margin-bottom: 16px; }
