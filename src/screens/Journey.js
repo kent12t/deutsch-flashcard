@@ -579,6 +579,10 @@ function Past({ entry }) {
 function Current({ node, t, onNext, onAsk, onChoose, onSend }) {
   const [picked, setPicked] = useState(null);
   const options = useMemo(() => (node.choose ? shuffle(node.choose) : null), [node]);
+  const revealRef = useRef(null);
+  useEffect(() => {
+    if (picked !== null && picked !== undefined) revealRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
+  }, [picked]);
 
   if (node.ask) {
     const q = node.ask;
@@ -598,12 +602,12 @@ function Current({ node, t, onNext, onAsk, onChoose, onSend }) {
           })}
         </div>
         {picked !== null && (
-          <>
+          <div ref={revealRef} className="ep-reveal">
             {q.x && <p className="muted small">{q.x}</p>}
             <Button size="lg" block onClick={() => onNext({ ok: picked === q.a })}>
               <T k="common.next" />
             </Button>
-          </>
+          </div>
         )}
       </div>
     );
@@ -626,12 +630,12 @@ function Current({ node, t, onNext, onAsk, onChoose, onSend }) {
           })}
         </div>
         {picked && (
-          <>
+          <div ref={revealRef} className="ep-reveal">
             {picked.ok === false && <p className="ep-why">{picked.why}</p>}
             <Button size="lg" block onClick={() => onNext({ picked }, picked.go)}>
               <T k="common.next" />
             </Button>
-          </>
+          </div>
         )}
       </div>
     );
